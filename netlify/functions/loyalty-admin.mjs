@@ -1,6 +1,6 @@
-// Panel: configuración del club y lista de clientes. Solo administrador.
+// Panel: clientes, acciones, reportes y club de puntos. Solo administrador.
 import { json, readJson, checkAdmin } from "./_auth.mjs";
-import { readCfg, saveCfg, listCustomers } from "./_loyalty.mjs";
+import { readCfg, saveCfg, readIndex, segmentOf, topDow, prefCat, getCustomerDetail, backfillBatch, backfillStatus, listPromos, savePromo, deletePromo, giftDone, buildReport, SEG } from "./_loyalty.mjs";
 
 const ageOf = iso => iso ? Math.floor((Date.now() - new Date(iso + "T00:00:00Z").getTime()) / 31557600000) : null;
 const daysToBirthday = iso => {
@@ -14,11 +14,25 @@ const daysToBirthday = iso => {
 export default async (req) => {
   if (req.method !== "POST") return json({ error:"Método no permitido" }, 405);
   const b = await readJson(req); const bad = checkAdmin(b); if (bad) return bad;
-  if (b.action === "set") return json({ config:await saveCfg(b.config || {}) });
-  const config = await readCfg();
-  const rows = (await listCustomers()).map(c => {
-    const top = Object.entries(c.likes || {}).sort((x, y) => y[1] - x[1]).slice(0, 3).map(e => e[0]);
-    return { phone:c.phone, name:c.name, age:ageOf(c.birth), birth:c.birth, bday_in:daysToBirthday(c.birth), points:c.points, orders:c.orders, spent:c.spent, last_at:c.last_at, top, fiel:c.orders >= config.fiel_orders };
-  }).sort((x, y) => y.points - x.points);
-  return json({ config, customers:rows });
+  try {
+    switch (b.action){
+      case "set": return json({ config:await saveCfg(b.config || {}) });
+      case "backfill": return json({ meta:await backfillBatch({ reset:!!b.reset }) });
+      case "detail": return json({ customer:await getCustomerDetail(String(b.phone || "")) });
+      case "report": return json(await buildReport({ from:b.from, to:b.to }));
+      case "promos": return json({ promos:await listPromos() });
+      case "promo_save": return json({ promo:await savePromo(b.promo || {}) });
+      case "promo_delete": await deletePromo(String(b.id || "")); return json({ ok:true });
+      case "gift_done": await giftDone(String(b.phone || ""), String(b.tag || "").slice(0, 40)); return json({ ok:true });
+    }
+    // lista por defecto (y arranque automático de la importación del historial)
+    let meta = await backfillStatus();
+    if (!meta || !meta.done) meta = await backfillBatch();
+    const config = await readCfg(), rows = await readIndex(), now = Date.now();
+    const customers = Object.values(rows).map(r => ({
+      phone:r.p, name:r.n, orders:r.o, spent:r.s, first_at:r.f, last_at:r.l, seg:segmentOf(r, now), age:ageOf(r.bd), birth:r.bd, bday_in:daysToBirthday(r.bd),
+      top:r.k, dow:topDow(r), pref:prefCat(r), cats:r.c, points:r.pt, gifts:r.g
+    })).sort((x, y) => y.last_at.localeCompare(x.last_at));
+    return json({ config, customers, meta, rules:SEG, promos:await listPromos() });
+  } catch (e){ return json({ error:e.message || "Error" }, 500); }
 };
