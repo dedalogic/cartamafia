@@ -1184,6 +1184,12 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 .act-banner.rate i{background:#C8102E}
 .act-banner b{margin-left:auto;font-size:13px}
 .act-banner[hidden]{display:none}
+.act-banner.gift{align-items:flex-start;background:#141313;border-color:#141313;color:#fff}.act-banner.gift i{background:#F6B400;margin-top:5px}.act-banner.gift span{display:block;line-height:1.35}.act-banner.gift span b{display:block;font-size:15px;margin:0 0 2px}.act-banner.gift em{display:inline-block;margin-top:6px;font-style:normal;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.14);border-radius:8px;padding:3px 9px;font-size:13px}.act-banner.gift u{margin-left:auto;text-decoration:none;font-size:13px;font-weight:700;opacity:.8}
+#bdayBox[hidden]{display:none!important}
+#bdayBox{display:grid;gap:8px;margin:2px 0 4px;padding:14px;border:1px solid #E7E2D8;border-radius:14px;background:#FAF8F3}
+#bdayBox h4{margin:0;font-size:16px;font-weight:800;color:#141313}
+#bdayBox input{height:48px;border:1px solid #D6D3CC;border-radius:12px;padding:0 14px;font-size:17px;letter-spacing:.06em;background:#fff;width:100%}
+#bdayBox small{color:#8a8a8a;font-size:13px;line-height:1.35}#bdayBox small.bad{color:#C8102E}
 /* opiniones */
 .rate{background:#FFF8DC;border:1px solid #F0DC92;border-radius:16px;padding:14px;display:grid;gap:8px}
 .rate h4{margin:0 0 2px;font-size:16px;font-weight:800}
@@ -1311,6 +1317,7 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 
   <div class="checkout-step" id="checkout1">
     <button class="act-banner" id="actBanner" type="button" hidden><i></i><span id="actTxt"></span><b id="actGo">Ver</b></button>
+    <button class="act-banner gift" id="giftBanner" type="button" hidden><i></i><span id="giftTxt"></span><u>Cerrar</u></button>
     <div class="lines" id="lines"></div>
     <div class="df">
       <div class="seg" id="deliverySelector" role="radiogroup" aria-label="Tipo de pedido">
@@ -1351,6 +1358,11 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
         <label>Nota del pedido (opcional)
           <textarea id="cnote" rows="2" placeholder="Sin cebolla"></textarea>
         </label>
+      </div>
+      <div id="bdayBox" hidden>
+        <h4>¿Quieres un regalo en tu cumpleaños?</h4>
+        <input id="cbday" type="text" inputmode="numeric" autocomplete="bday" placeholder="DD / MM / AAAA" maxlength="14" aria-label="Fecha de cumpleaños">
+        <small id="bdayHint">Recuerda usar datos reales y te sorprenderemos ese día.</small>
       </div>
       <input type="hidden" id="cemail">
       <p class="err" id="err" role="alert"></p>
@@ -2482,6 +2494,7 @@ function showSub(n){
 function applySub(){
   const fin = isFinalSub();
   $("#stepNext").hidden = fin; $("#noteBox").hidden = !fin;
+  if ($("#bdayBox")) $("#bdayBox").hidden = !(fin && bdayAsk());
   if (!fin){ ["#payOnline","#send",".wa-hint","#orderStep","#pay","#payModeLink","#waFallback"].forEach(q => { const e = document.querySelector(q); if (e) e.hidden = true; }); }
   else if (!MPCFG){ $("#send").hidden = false; document.querySelector(".wa-hint").hidden = false; $("#orderStep").hidden = false; $("#pay").hidden = !hasPay; }
 }
@@ -2959,6 +2972,7 @@ function rememberOrder(o){
   const list = lsGet(LS_ORDERS, []).filter(x => x.reference !== o.reference);
   list.unshift({ reference:o.reference, key:PG && PG.reference === o.reference ? PG.status_key : (lsGet(LS_PENDING, null) || {}).key, short_code:o.short_code, at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo", cu:((PG && PG.form && PG.form.customer) || (lsGet(LS_PENDING, null) || {}).customer || null) });
   lsSet(LS_ORDERS, list.filter(x => x.key).slice(0, 20));
+  try { sendBirth(list[0].reference, list[0].key); } catch(x){}
   syncMyOrders(); syncPill();
 }
 function updateEntry(o){
@@ -2998,6 +3012,46 @@ $("#actBanner").addEventListener("click", async () => {
   const a = bannerOrder; if (!a) return;
   try { openTicket(await fetchOrder(a.reference, a.key), a.key); } catch(e){ openMyOrders(); }
 });
+/* ---------- cumpleaños (se pregunta desde el 2.º pedido en este dispositivo) y aviso al volver ---------- */
+const LS_BD = "carta_bday_v1";
+const bdayAsk = () => !lsGet(LS_BD, null) && lsGet(LS_ORDERS, []).some(x => x.key);
+function bdayParse(v){
+  const m = /^(\d{2}) \/ (\d{2}) \/ (\d{4})$/.exec(v); if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  const age = (Date.now() - dt.getTime()) / 31557600000; return age >= 5 && age <= 110 ? v : null;
+}
+(function(){
+  const inp = $("#cbday"); if (!inp) return;
+  inp.addEventListener("input", ev => {
+    const dg = inp.value.replace(/\D/g, "").slice(0, 8);
+    let v = [dg.slice(0, 2), dg.slice(2, 4), dg.slice(4)].filter(Boolean).join(" / ");
+    if (ev.inputType !== "deleteContentBackward" && (dg.length === 2 || dg.length === 4)) v += " / ";
+    inp.value = v;
+    const hint = $("#bdayHint"), ok = dg.length === 8 ? bdayParse(inp.value) : null;
+    hint.className = dg.length === 8 && !ok ? "bad" : ""; hint.textContent = dg.length === 8 && !ok ? "Revisa la fecha." : "Recuerda usar datos reales y te sorprenderemos ese día.";
+    if (ok) lsSet(LS_BD, { v:ok.replace(/ /g, ""), sent:false });
+  });
+})();
+function sendBirth(ref, key){
+  const b = lsGet(LS_BD, null); if (!b || !b.v || b.sent || !ref || !key) return;
+  fetch(FN + "loyalty", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ ref, key, birth:b.v }) })
+    .then(r => { if (r.ok || r.status === 400){ b.sent = true; lsSet(LS_BD, b); } }).catch(() => {});
+}
+async function loadNotice(){
+  const e = lsGet(LS_ORDERS, []).find(x => x.key); if (!e) return;
+  let sd = null; try { sd = JSON.parse(sessionStorage.getItem("carta_notice_v1") || "null"); } catch(x){}
+  if (sd && sd.closed) return;
+  try {
+    const r = await fetch(FN + "loyalty-notice", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ ref:e.reference, key:e.key }) });
+    const n = (await r.json()).notice; if (!n) return;
+    const bn = $("#giftBanner"); if (!bn) return;
+    $("#giftTxt").innerHTML = "<b>" + esc(n.title) + "</b>" + esc(n.body) + (n.code ? "<br><em>" + esc(n.code) + "</em>" : "");
+    bn.hidden = false;
+    bn.onclick = () => { bn.hidden = true; try { sessionStorage.setItem("carta_notice_v1", JSON.stringify({ closed:true })); } catch(x){} };
+  } catch(x){}
+}
+setTimeout(loadNotice, 1800);
 let MO = null;
 function drawMoRate(o){ const el = $("#moRate"); if (!el) return; el.innerHTML = rateHtml(o, o.paid ? (STAGE_OF[o.kitchen_status] ?? 0) : -1); }
 function openMyOrders(){
