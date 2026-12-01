@@ -3262,6 +3262,10 @@ html #toppings .item .hd h3,html[data-mafia-cards] #toppings .item .hd h3{color:
 .item .promo{display:inline-block;margin:8px 0 0;padding:4px 10px;border:1px solid var(--red-hi);border-radius:999px;color:#fff;font-size:12px;font-weight:600;line-height:1.3}
 .item .promo b{color:var(--red-hi);letter-spacing:.06em;margin-right:6px}
 .xinc{color:#F2D88C;font-weight:700}
+.ap .nw{font-size:24px;font-weight:800}
+.bdg{position:absolute;left:10px;top:10px;z-index:5;background:#F2D88C;color:#141414;font:800 15px Inter,sans-serif;border-radius:8px;padding:5px 10px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.was{font:600 14px Inter,sans-serif;color:#B9B2A4;margin:0 0 6px}
+.ap em.off{display:inline-block;font:800 11px Inter,sans-serif;font-style:normal;letter-spacing:.06em;background:#C8102E;color:#fff;border-radius:6px;padding:3px 7px;margin-right:8px;vertical-align:middle}
 html #pizzas .desc{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
 .item .act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vb{box-sizing:border-box;height:42px;padding:0 18px;border:1px solid #F2D88C;border-radius:12px;background:transparent;color:#F2D88C;font:600 14px/1 var(--sans,Inter,sans-serif);cursor:pointer}
@@ -3370,6 +3374,15 @@ document.addEventListener("click", function(e){
   if (e.target.closest(".zoom") && Date.now() - swiped > 350) return;
   e.stopPropagation(); e.preventDefault();
 }, true);
+function isTue(){ if (window.__DOW != null) return window.__DOW === 2; try { return new Date().toLocaleDateString("en-US", { timeZone:"America/Santiago", weekday:"short" }) === "Tue"; } catch(e){ return new Date().getDay() === 2; } }
+function slPrice(it){ return isTue() ? '<span class="nw">' + fmt(Math.round(it.price / 2)) + '</span>' : fmt(it.price); }
+function tueDeco(card, it, on){
+  card.querySelectorAll(".was,.bdg").forEach(function(e){ e.remove(); });
+  if (!on) return;
+  var ap = card.querySelector(".ap"), m = card.querySelector(".media"); if (!ap || !m) return;
+  var bt = ap.closest("button") || ap.parentElement, w = document.createElement("div"); w.className = "was"; w.textContent = "Antes " + fmt(it.price); bt.parentElement.insertBefore(w, bt);
+  var g = document.createElement("div"); g.className = "bdg"; g.textContent = "-50%"; m.style.position = "relative"; m.appendChild(g);
+}
 function go(card, k){
   var it = IDX[card.dataset.id], img = card.querySelector("img.dish"); if (!it || !img || !it._img2) return;
   var cur = card.dataset.mode === "slice" ? 1 : 0; if (k === cur) return;
@@ -3377,9 +3390,10 @@ function go(card, k){
   img.classList.remove("sl-l","sl-r"); void img.offsetWidth; img.classList.add(k ? "sl-l" : "sl-r");
   var pkI = card.querySelector(".pk"); if (pkI) pkI.src = k ? it._img1 : it._img2;
   card.querySelectorAll(".dots i").forEach(function(x,n){ x.classList.toggle("on", n === k); });
-  var xn = card.querySelector(".xinc"); if (xn) xn.textContent = k ? "Agrega bebida por $500." : "Incluye Palitos de Ajo y Bebida 1,5 L.";
+  var xn = card.querySelector(".xinc"); if (xn) xn.textContent = k ? (isTue() ? "Hoy 50% de descuento." : "Agrega bebida por $500.") : "Incluye Palitos de Ajo y Bebida 1,5 L.";
   var ap = card.querySelector(".ap");
-  if (ap) ap.innerHTML = fmt(k ? it.price : it._fam);
+  if (ap) ap.innerHTML = k ? slPrice(it) : fmt(it._fam);
+  tueDeco(card, it, !!k && isTue());
 }
 function bindSwipe(card){
   var m = card.querySelector(".media"), x0 = null;
@@ -3395,7 +3409,7 @@ window.openLb = function(btn){
   _olb(btn);
   var card = btn.closest(".item"), it = card && IDX[card.dataset.id]; if (!it || !it._img2) return;
   var sl = card.dataset.mode === "slice";
-  document.getElementById("lbp").textContent = fmt(sl ? it.price : it._fam);
+  document.getElementById("lbp").innerHTML = sl ? slPrice(it) : fmt(it._fam);
   document.getElementById("lbd").textContent = it.desc || "";
   document.getElementById("lbd").hidden = false;
 };
