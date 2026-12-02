@@ -200,8 +200,18 @@ export async function readIndex(){ return (await store().get("index", { type:"js
 
 export async function getCustomerDetail(k){
   const c = await getCustomer(k); if (!c) return null;
+  const log = (c.log || []).slice(-12).reverse(), os = openStore(ORDERS_STORE);
+  const orders = [];
+  for (const l of log){
+    let o = null;
+    try { o = l.r ? await os.get("orders/" + l.r, { type:"json" }) : null; } catch { o = null; }
+    const rt = o && o.ratings && Array.isArray(o.ratings.items) ? o.ratings : null;
+    orders.push({ r:l.r || "", code:o ? (o.short_code || "") : "", t:l.t, v:l.v, st:o ? (o.status || "") : "", dt:o ? (o.delivery_type || "") : "",
+      items:(l.i || []).map(x => [x[0], x[1]]),
+      rating:rt ? { at:rt.at || "", items:rt.items.map(x => ({ name:x.name || "", stars:+x.stars || 0, comment:x.comment || "" })) } : null });
+  }
   return { phone:c.phone, name:c.name, birth:c.birth, orders:c.orders, spent:c.spent, first_at:c.first_at, last_at:c.last_at,
-    cats:c.cats, dow:c.dow, band:c.band, likes:c.likes, log:(c.log || []).slice(-8).reverse(), gifts:c.gifts || {}, points:c.points || 0 };
+    cats:c.cats, dow:c.dow, band:c.band, likes:c.likes, log:(c.log || []).slice(-8).reverse(), recent:orders, gifts:c.gifts || {}, points:c.points || 0 };
 }
 
 /* ---------------- importación del historial (por tandas, retoma sola) ---------------- */
