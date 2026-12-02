@@ -389,6 +389,8 @@ main.wide{max-width:1240px}
 
 /* ---- resumen v2 ---- */
 .rs-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rs-range{margin:-6px 0 14px;color:var(--muted);font-size:14px;font-weight:600}
+.rs-cust{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 14px}.rs-cust label{display:grid;gap:4px;font:700 12px Inter,sans-serif;color:#555}.rs-cust input{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:#fff}.rs-cust button{height:40px;padding:0 20px;border-radius:10px;border:0;background:#111;color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
 .rs-tabs{display:flex;gap:6px;flex-wrap:wrap}.rs-tabs button{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}.rs-tabs button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
 .rs-act{display:flex;gap:8px;flex-wrap:wrap}.rs-act button{height:38px;padding:0 14px;border-radius:12px;border:1.5px solid #111;background:#fff;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
 .rs-ph{display:none}
@@ -496,7 +498,7 @@ let pass = "", role = "", dirty = false, saving = false;
 let simple = false; try { simple = localStorage.getItem("mafia_admin_simple") === "1"; } catch(e){}
 const canAdmin = () => role === "admin";           /* tiene clave de administrador */
 const isAdmin = () => role === "admin" && !simple; /* ve todo, salvo que active el modo simple */
-const S = { loy:null, loyAge:"all", dash:null, dashDays:7, orders:[], known:null, tab:"nuevo", sel:null, msgOpen:null, sig:"", catalog:[], dp:new Set(), dop:{}, pay:null, unp:null, unpDays:7, today:null, q:"", cat:"all" };
+const S = { loy:null, loyAge:"all", dash:null, per:"semana", cFrom:"", cTo:"", orders:[], known:null, tab:"nuevo", sel:null, msgOpen:null, sig:"", catalog:[], dp:new Set(), dop:{}, pay:null, unp:null, unpDays:7, today:null, q:"", cat:"all" };
 
 async function call(url, body){
   const r = await fetch(url + "?t=" + Date.now(), { method:"POST", cache:"no-store", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ password:pass, ...body }) });
@@ -860,7 +862,7 @@ function loadLeaflet(){
     const j = document.createElement("script"); j.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; j.onload = ok; j.onerror = () => no(new Error("No se pudo cargar el mapa. Revisa tu conexión.")); document.head.appendChild(j);
   });
 }
-async function runMap(days){
+async function runMap(R){
   const token = S.mapTok = (S.mapTok || 0) + 1;
   const live = () => token === S.mapTok && route() === "resumen";
   let map;
@@ -873,7 +875,7 @@ async function runMap(days){
   const layer = L.layerGroup().addTo(map); let fitted = false, lastErr = 0;
   for (let i = 0; i < 80 && live(); i++){
     let d;
-    try { d = await call(API.geo, { days }); } catch(e){ if (!live()) return; $("#mprog").innerHTML = `${esc(e.message)} <button class="ledit" id="mretry" type="button">Reintentar</button>`; $("#mretry").onclick = vMap; return; }
+    try { d = await call(API.geo, R && R.start ? { from:R.start, to:R.end } : { days:30 }); } catch(e){ if (!live()) return; $("#mprog").innerHTML = `${esc(e.message)} <button class="ledit" id="mretry" type="button">Reintentar</button>`; $("#mretry").onclick = vMap; return; }
     if (!live()) return;
     drawMap(map, layer, d, !fitted); if (d.points.length) fitted = true;
     if (d.error){ if (++lastErr >= 3){ $("#mprog").textContent = "El servicio de mapas no responde ahora. Vuelve a abrir esta pantalla en unos minutos para seguir."; return; } }
@@ -1303,32 +1305,59 @@ function rsCsv(L){
   const blob = new Blob(["﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n")], { type:"text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "mafia-ventas-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-const PERIODS = [[1, "Hoy"], [7, "7 días"], [14, "14 días"], [30, "30 días"]];
+const PERIODS = [["hoy", "Hoy"], ["semana", "Esta semana"], ["semana-ant", "Semana anterior"], ["mes", "Este mes"], ["mes-ant", "Mes anterior"], ["custom", "Personalizado"]];
+const perSig = R => R.key + R.start + (R.key === "custom" ? S.cFrom + S.cTo : "");
+const DAYMS = 86400000, dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const fshort = d => d.toLocaleDateString("es-CL", { day:"numeric", month:"short" }).replace(".", "");
+/* Cada período trae: inicio, fin (exclusivo) y el período anterior equivalente para comparar. */
+function perRange(key){
+  const now = new Date(), t0 = dayStart(now), mon = new Date(t0); mon.setDate(t0.getDate() - ((t0.getDay() + 6) % 7));
+  let start, end, pStart, pEnd, label;
+  if (key === "hoy"){ start = t0; end = new Date(now.getTime() + 1); pStart = new Date(t0.getTime() - DAYMS); pEnd = new Date(pStart.getTime() + (now - t0) + 1); label = "Hoy"; }
+  else if (key === "semana"){ start = mon; end = new Date(now.getTime() + 1); pStart = new Date(mon); pStart.setDate(mon.getDate() - 7); pEnd = new Date(pStart.getTime() + (now - mon) + 1); label = "Esta semana"; }
+  else if (key === "semana-ant"){ end = mon; start = new Date(mon); start.setDate(mon.getDate() - 7); pEnd = start; pStart = new Date(start); pStart.setDate(start.getDate() - 7); label = "Semana anterior"; }
+  else if (key === "mes"){ start = new Date(now.getFullYear(), now.getMonth(), 1); end = new Date(now.getTime() + 1); pStart = new Date(now.getFullYear(), now.getMonth() - 1, 1); pEnd = new Date(pStart.getTime() + (now - start) + 1); label = "Este mes"; }
+  else if (key === "mes-ant"){ end = new Date(now.getFullYear(), now.getMonth(), 1); start = new Date(now.getFullYear(), now.getMonth() - 1, 1); pEnd = start; pStart = new Date(now.getFullYear(), now.getMonth() - 2, 1); label = "Mes anterior"; }
+  else {
+    const f = S.cFrom ? dayStart(S.cFrom + "T00:00:00") : null, t = S.cTo ? dayStart(S.cTo + "T00:00:00") : null;
+    if (!f || !t || isNaN(f) || isNaN(t) || t < f) return null;
+    start = f; end = new Date(t.getTime() + DAYMS); if (end > now) end = new Date(now.getTime() + 1);
+    const len = end - start; pEnd = start; pStart = new Date(start.getTime() - len); label = "Personalizado";
+  }
+  const last = new Date(Math.min(end.getTime() - 1, now.getTime()));
+  const range = key === "hoy" ? fshort(t0) : fshort(start) + " a " + fshort(last) + " " + last.getFullYear();
+  return { key, start:start.getTime(), end:end.getTime(), pStart:pStart.getTime(), pEnd:pEnd.getTime(), label, range, span:Math.max(1, Math.round((end.getTime() - start.getTime()) / DAYMS)) };
+}
 function vDash(){
+  const R = perRange(S.per);
   $("#view").innerHTML = `
-    <div class="rs-top rs-noprint"><div class="rs-tabs" id="dtabs">${PERIODS.map(([d, l]) => `<button type="button" data-d="${d}" aria-pressed="${S.dashDays === d}">${l}</button>`).join("")}</div>
+    <div class="rs-top rs-noprint"><div class="rs-tabs" id="dtabs">${PERIODS.map(([d, l]) => `<button type="button" data-d="${d}" aria-pressed="${S.per === d}">${l}</button>`).join("")}</div>
       <div class="rs-act"><button type="button" id="rsPdf">Imprimir o guardar PDF</button><button type="button" id="rsCsv">Descargar planilla</button></div></div>
-    <div id="db">${S.dash && S.dash.days === S.dashDays ? "" : '<p class="none">Cargando…</p>'}</div>`;
-  $("#dtabs").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.dashDays = +b.dataset.d; S.dash = null; vDash(); loadDash(); };
+    ${S.per === "custom" ? `<div class="rs-cust rs-noprint"><label>Desde<input type="date" id="cF" value="${esc(S.cFrom)}" max="${ymd(new Date())}"></label><label>Hasta<input type="date" id="cT" value="${esc(S.cTo)}" max="${ymd(new Date())}"></label><button type="button" id="cGo">Ver</button></div>` : ""}
+    ${R ? `<p class="rs-range rs-noprint">${esc(R.range)}</p>` : ""}
+    <div id="db">${R ? (S.dash && S.dash.sig === perSig(R) ? "" : '<p class="none">Cargando…</p>') : '<p class="none">Elige las fechas.</p>'}</div>`;
+  $("#dtabs").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; S.per = b.dataset.d; S.dash = null; if (S.per === "custom" && !S.cFrom){ const t = new Date(), f = new Date(t); f.setDate(t.getDate() - 6); S.cFrom = ymd(f); S.cTo = ymd(t); } vDash(); };
+  if (S.per === "custom") $("#cGo").onclick = () => { S.cFrom = $("#cF").value; S.cTo = $("#cT").value; if (!S.cFrom || !S.cTo || S.cTo < S.cFrom){ toast("Revisa las fechas"); return; } S.dash = null; vDash(); };
   $("#rsPdf").onclick = () => window.print();
   $("#rsCsv").onclick = () => { if (S.dash) rsCsv(S.dash.cur); else toast("Espera a que carguen los datos"); };
-  if (S.dash && S.dash.days === S.dashDays) drawDash(); else loadDash();
+  if (!R) return;
+  if (S.dash && S.dash.sig === perSig(R)) drawDash(); else loadDash();
 }
 async function loadDash(){
-  const days = S.dashDays;
+  const R = perRange(S.per); if (!R) return;
+  const sig = perSig(R);
   try {
-    const [o, u] = await Promise.all([call(API.rep, { days:days === 1 ? 2 : days * 2 }), call(API.unp, { days }).catch(() => null)]);
-    const all = o.orders || [], now = new Date(), span = 86400000 * days;
-    const start = days === 1 ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() : now.getTime() - span;
-    const prevStart = start - span;
-    S.dash = { days, start, cur:all.filter(x => new Date(x.paid_at).getTime() >= start), prev:all.filter(x => { const t = new Date(x.paid_at).getTime(); return t >= prevStart && t < start; }), unp:u };
-    if (route() === "resumen") drawDash();
+    const [o, u] = await Promise.all([call(API.rep, { from:R.pStart, to:R.end }), call(API.unp, { from:R.start, to:R.end }).catch(() => null)]);
+    const all = o.orders || [], inR = (x, a, b) => { const t = new Date(x.paid_at).getTime(); return t >= a && t < b; };
+    S.dash = { sig, R, days:R.span, start:R.start, cur:all.filter(x => inR(x, R.start, R.end)), prev:all.filter(x => inR(x, R.pStart, R.pEnd)), unp:u };
+    const cur = perRange(S.per); if (route() === "resumen" && cur && sig === perSig(cur)) drawDash();
   } catch(e){ toast(e.message); const b = $("#db"); if (b) b.innerHTML = `<p class="none">No se pudieron cargar los datos${e.status ? " (error " + e.status + ")" : ""}.<br>${esc(e.message || "")}<br><button class="btn" id="retryD" type="button" style="margin-top:12px">Reintentar</button></p>`, $("#retryD").onclick = () => { b.innerHTML = '<p class="none">Cargando…</p>'; loadDash(); }; }
 }
 function drawDash(){
   const D = S.dash, box = $("#db"); if (!D || !box) return;
   const L = D.cur, P = D.prev, amt = o => o.paid_total ?? o.total ?? 0, sum = a => a.reduce((t, o) => t + amt(o), 0), n = L.length;
-  const label = PERIODS.find(p => p[0] === D.days)[1];
+  const label = D.R.label;
   if (!n){ box.innerHTML = '<p class="none">Todavía no hay compras pagadas en este período.</p>'; return; }
   const total = sum(L), ptotal = sum(P), tk = total / n, ptk = P.length ? ptotal / P.length : 0;
   const cust = a => new Set(a.map(o => (o.customer?.phone || "").replace(/\D/g, "") || norm(o.customer?.name))).size;
@@ -1338,8 +1367,8 @@ function drawDash(){
   const avg = a => a.length ? sum(a) / a.length : 0;
   // serie principal
   const buckets = new Map();
-  if (D.days === 1){ for (let h = 11; h <= 23; h++) buckets.set(h, [h + "h", 0]); L.forEach(o => { const h = new Date(o.paid_at).getHours(); if (!buckets.has(h)) buckets.set(h, [h + "h", 0]); buckets.get(h)[1] += amt(o); }); }
-  else { for (let i = D.days - 1; i >= 0; i--){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); buckets.set(d.toDateString(), [DOW[dowOf(d)] + " " + d.getDate(), 0]); } L.forEach(o => { const k = new Date(o.paid_at).toDateString(); if (buckets.has(k)) buckets.get(k)[1] += amt(o); }); }
+  if (D.R.span === 1){ for (let h = 11; h <= 23; h++) buckets.set(h, [h + "h", 0]); L.forEach(o => { const h = new Date(o.paid_at).getHours(); if (!buckets.has(h)) buckets.set(h, [h + "h", 0]); buckets.get(h)[1] += amt(o); }); }
+  else { const last = dayStart(Math.min(D.R.end - 1, Date.now())); for (let d = dayStart(D.R.start); d <= last; d.setDate(d.getDate() + 1)) buckets.set(d.toDateString(), [DOW[dowOf(d)] + " " + d.getDate(), 0]); L.forEach(o => { const k = new Date(o.paid_at).toDateString(); if (buckets.has(k)) buckets.get(k)[1] += amt(o); }); }
   const ser = [...buckets.values()], avgSer = ser.reduce((t, b) => t + b[1], 0) / ser.length;
   // mapa de calor y ticket por día de semana
   const HRS = []; for (let h = 11; h <= 23; h++) HRS.push(h);
@@ -1363,15 +1392,15 @@ function drawDash(){
       <div class="rs-k"><span>Pedidos por cliente</span><strong>${ppc.toFixed(1).replace(".", ",")}</strong>${pppc ? `<em class="${ppc >= pppc ? "rs-up" : "rs-dn"}">${ppc >= pppc ? "+" : "−"}${Math.abs(ppc - pppc).toFixed(1).replace(".", ",")}</em>` : '<em class="rs-m">sin datos previos</em>'}</div>
     </div>
     ${u ? `<div class="rs-kpis rs-k3"><div class="rs-k"><span>Llegaron a pagar</span><strong>${u.started}</strong></div><div class="rs-k"><span>Terminaron su compra</span><strong>${pct(u.paid, u.started)}%</strong></div><div class="rs-k"><span>No pagaron</span><strong class="rs-dn">${u.started - u.paid}</strong></div></div>` : ""}
-    <div class="rs-card"><h3>${D.days === 1 ? "Ventas por hora" : "Ventas por día"}</h3>${rsBars(ser, { avg:avgSer, fmt:k$ })}<p class="rs-note">Línea punteada: promedio ${D.days === 1 ? "por hora" : "diario"}, ${money(avgSer)}. En verde, el mejor ${D.days === 1 ? "horario" : "día"}.</p></div>
-    ${D.days > 1 ? `<div class="rs-card"><h3>Cuándo piden</h3>${heat}<p class="rs-note">Cantidad de pedidos por día y hora. Más oscuro es más pedidos. Hora punta: ${DOW[best[0]]} a las ${HRS[best[1]]}:00 (${grid[best[0]][best[1]]} pedidos).</p></div>` : ""}
+    <div class="rs-card"><h3>${D.R.span === 1 ? "Ventas por hora" : "Ventas por día"}</h3>${rsBars(ser, { avg:avgSer, fmt:k$ })}<p class="rs-note">Línea punteada: promedio ${D.R.span === 1 ? "por hora" : "diario"}, ${money(avgSer)}. En verde, el mejor ${D.R.span === 1 ? "horario" : "día"}.</p></div>
+    ${D.R.span > 1 ? `<div class="rs-card"><h3>Cuándo piden</h3>${heat}<p class="rs-note">Cantidad de pedidos por día y hora. Más oscuro es más pedidos. Hora punta: ${DOW[best[0]]} a las ${HRS[best[1]]}:00 (${grid[best[0]][best[1]]} pedidos).</p></div>` : ""}
     <div class="rs-row3">
       <div class="rs-card"><h3>Quién compra</h3>${rsDonut([["Mujeres", gF.length, RS.red], ["Hombres", gM.length, RS.ink], ["No identificado", gX.length, RS.g2]])}<p class="rs-note">Estimado por el primer nombre del cliente. No es exacto.</p></div>
       <div class="rs-card"><h3>Delivery y retiro</h3>${rsDonut([["Delivery", del.length, RS.red], ["Retiro", ret.length, RS.ink]])}</div>
       <div class="rs-card"><h3>Tipo de producto</h3>${rsDonut(Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, v, CC[k]]))}<p class="rs-note">Unidades vendidas, clasificadas por nombre.</p></div>
     </div>
     <div class="rs-row2">
-      ${D.days > 1 ? `<div class="rs-card"><h3>Ticket promedio por día de la semana</h3>${rsBars(DOW.map((d, i) => [d, dn[i] ? dsum[i] / dn[i] : 0]), { h:170, avg:tk, fmt:k$, best:false, W:620 })}</div>` : ""}
+      ${D.R.span > 1 ? `<div class="rs-card"><h3>Ticket promedio por día de la semana</h3>${rsBars(DOW.map((d, i) => [d, dn[i] ? dsum[i] / dn[i] : 0]), { h:170, avg:tk, fmt:k$, best:false, W:620 })}</div>` : ""}
       <div class="rs-card"><h3>Ticket promedio según</h3><div class="rs-leg rs-tk">
         <div><i style="background:${RS.red}"></i>Mujeres<b>${gF.length ? money(avg(gF)) : "—"}</b></div><div><i style="background:${RS.ink}"></i>Hombres<b>${gM.length ? money(avg(gM)) : "—"}</b></div><div><i style="background:${RS.g2}"></i>No identificado<b>${gX.length ? money(avg(gX)) : "—"}</b></div>
         <div class="rs-sep"><i style="background:${RS.red2}"></i>Delivery<b>${del.length ? money(avg(del)) : "—"}</b></div><div><i style="background:${RS.g1}"></i>Retiro<b>${ret.length ? money(avg(ret)) : "—"}</b></div></div></div>
@@ -1381,7 +1410,7 @@ function drawDash(){
       <p class="mp-help">Cada círculo es una dirección con delivery. Más grande y más rojo = más pedidos. Se ubican de a poco y el mapa se completa solo.</p>
       <div class="mp-st" id="mst"></div><div class="mp-prog rs-noprint" id="mprog"></div>
       <div class="mp-map" id="mmap"></div><div id="mtop"></div><div class="mp-fail" id="mfail"></div></div>`;
-  runMap(D.days);
+  runMap(D.R);
 }
 
 /* ---------- pedidos (antes /caja/) ---------- */
