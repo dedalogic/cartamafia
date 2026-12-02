@@ -11,7 +11,7 @@ const CATALOG = (() => {
   const add = x => { if (!seen.has(x.id)){ seen.add(x.id); list.push(x); } };
   for (const cat of MENU){
     for (const it of cat.items){
-      add({ id:it.id, name:it.name, category:cat.name, img:it.img || "", ...(it.options ? { options:it.options.map(o => o.label) } : {}) });
+      add({ id:it.id, name:it.name, category:cat.name, catId:cat.id, img:it.img || "", ...(it.options ? { options:it.options.map(o => o.label) } : {}) });
     }
   }
   for (const it of IDX_ALL()){
@@ -34,6 +34,22 @@ const response = (data, status=200) => Response.json(data, {
   }
 });
 
+const CAT_IDS = new Set(MENU.map(c => c.id));
+const ITEMS_OF = Object.fromEntries(MENU.map(c => [c.id, new Set(c.items.map(i => i.id))]));
+function cleanOrder(raw){
+  const o = raw && typeof raw === "object" ? raw : {};
+  const cats = Array.isArray(o.cats) ? [...new Set(o.cats.filter(id => CAT_IDS.has(id)))] : [];
+  const items = {};
+  if (o.items && typeof o.items === "object"){
+    for (const [cid, ids] of Object.entries(o.items)){
+      if (!ITEMS_OF[cid] || !Array.isArray(ids)) continue;
+      const ok = [...new Set(ids.filter(id => ITEMS_OF[cid].has(id)))];
+      if (ok.length) items[cid] = ok;
+    }
+  }
+  return { cats, items };
+}
+
 function cleanState(raw={}){
   const disabledProducts = Array.isArray(raw.disabledProducts)
     ? [...new Set(raw.disabledProducts.filter(id => PRODUCT_IDS.has(id)))]
@@ -46,7 +62,7 @@ function cleanState(raw={}){
       if (ok.length) disabledOptions[id] = ok;
     }
   }
-  return { disabledProducts, disabledOptions };
+  return { disabledProducts, disabledOptions, order: cleanOrder(raw.order) };
 }
 
 async function readState(store){
@@ -80,7 +96,16 @@ export default async (req) => {
   }
 
   if (body.action === "set"){
-    const state = cleanState(body);
+    const prev = await readState(store);
+    const state = { ...cleanState(body), order: prev.order };
+    const savedAt = new Date().toISOString();
+    await store.setJSON(KEY, { ...state, updatedAt:savedAt });
+    return response({ ...state, savedAt });
+  }
+
+  if (body.action === "order"){
+    const prev = await readState(store);
+    const state = { ...prev, order: cleanOrder(body.order) };
     const savedAt = new Date().toISOString();
     await store.setJSON(KEY, { ...state, updatedAt:savedAt });
     return response({ ...state, savedAt });
