@@ -772,6 +772,29 @@ html[data-mafia-cards="street-style"] #combos .item[data-id="combo-famiglia"] .h
 }
 
 
+.fam-bars{display:flex;gap:6px}.fam-bars i{flex:1;height:5px;border-radius:3px;background:rgba(0,0,0,.14)}.fam-bars i.on{background:#141313}
+.fam-q{margin:0;font-size:21px;font-weight:500;color:var(--red);line-height:1.15}
+.fam-g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 12px}
+.fam-t{display:grid;gap:9px;padding:0;border:0;background:none;color:#1A1917;text-align:center;font-family:inherit}
+.fam-ph{display:block;overflow:hidden;border-radius:14px;background:#222;aspect-ratio:1;flex:none}.fam-ph img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.22)}
+.fam-t b{font-size:13px;line-height:1.2;font-weight:600}
+.fam-t.sel b{color:var(--red)}
+.fam-dist{display:grid;gap:22px}
+.fam-r{display:flex;align-items:center;gap:16px;color:#1A1917}
+.fam-r .fam-ph{width:96px;height:96px}
+.fam-r b{flex:1;min-width:0;font-size:16px;line-height:1.2;font-weight:600}
+.fam-r .sh-qty button{width:48px;height:48px;font-size:22px}.fam-r .sh-qty span{font-size:22px;min-width:30px}
+.fam-d{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fam-d button{min-height:230px;border:0;border-radius:14px;color:#fff;font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;padding:12px}
+.fam-d .o{background-color:#C8102E;background-image:url(/fotos/combo/bebida-original.webp)}.fam-d .z{background-color:#141313;background-image:url(/fotos/combo/bebida-zero.webp)}
+.fam-d button{position:relative;overflow:hidden;background-size:cover;background-position:50% 42%;background-repeat:no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;text-align:left}
+.fam-d button:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.72) 100%)}
+.fam-d button b{position:relative;font-weight:600;font-size:15px}
+.fam-d.solo button{min-height:380px}
+.sheet.fam{top:50%;bottom:auto;transform:translate(-50%,-50%);height:min(760px,92dvh);border:1px solid var(--line);border-radius:22px;padding-bottom:16px;align-content:start;grid-template-rows:auto 1fr}
+.sheet.fam.in{animation:famIn .3s ease}@keyframes famIn{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.sheet.fam .sh-step:has(.fam-bars){display:flex;flex-direction:column;gap:24px;min-height:0;padding-bottom:0}
+.sheet.fam .fam-bk{margin-top:auto;align-self:flex-start;width:48px;min-width:48px;height:48px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--text)}
 .fam-dist{display:grid;gap:9px}
 .fam-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}
 .fam-name{font-weight:700;line-height:1.2;min-width:0}
@@ -1228,6 +1251,93 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 .tk-det[open] summary{margin-bottom:8px}
 .tk-det>div+div{margin-top:14px}
 </style>
+
+<style id="csh-css">
+.sug p.sug-top{color:#C8102E!important;font-weight:600}
+/* ---------- Hoja de combos unificada ---------- */
+.sheet.csh{top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 24px));height:min(760px,92dvh);max-height:none;padding:16px;border:0;border-radius:22px;background:#F6EFE0;color:#1a1917;display:flex;flex-direction:column;gap:22px;overflow:hidden;font-family:var(--sans,Inter,sans-serif)}
+.sheet.csh.in{animation:cshIn .28s ease}@keyframes cshIn{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.csh-h{display:flex;align-items:center;justify-content:space-between;flex:none}.csh-h b{font:800 19px/1.2 var(--sans,Inter,sans-serif)}
+.csh-x{width:44px;height:44px;border-radius:12px;border:1px solid #d9cfba;background:none;color:inherit;font-size:17px;cursor:pointer}
+.csh-bars{display:flex;gap:6px;flex:none}.csh-bars i{flex:1;height:5px;border-radius:3px;background:rgba(0,0,0,.14)}.csh-bars i.on{background:#141313}
+.csh-q{display:flex;justify-content:space-between;align-items:baseline;font:500 21px/1.2 var(--sans,Inter,sans-serif);color:#C8102E;margin:0;flex:none}.csh-q small{font:600 14px var(--sans,Inter,sans-serif);color:#6f685a}
+.csh-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.csh-g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 12px}
+.csh-t{position:relative;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}.csh-t.off{opacity:.3;pointer-events:none}
+.csh-ph{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#222}.csh-ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.22);display:block}
+.csh-t b{display:block;font:600 13px/1.2 var(--sans,Inter,sans-serif);margin-top:9px}.csh-t.sel b{color:#C8102E}
+.csh-n{position:absolute;right:6px;top:6px;height:34px;border-radius:15px;background:#141313;color:#fff;display:flex;align-items:center;gap:6px;padding:0 4px;font:800 14px var(--sans,Inter,sans-serif);animation:cshPop .18s ease}
+@keyframes cshPop{from{transform:scale(.8);opacity:0}}
+.csh-n button{width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:600 17px/24px var(--sans,Inter,sans-serif);padding:0;cursor:pointer}
+.csh-d{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.csh-dt{position:relative;height:144px;border-radius:14px;overflow:hidden;color:#fff;font:600 16px var(--sans,Inter,sans-serif);display:flex;align-items:flex-end;padding:14px;background-size:cover;background-position:50% 62%;cursor:pointer;transition:opacity .2s}
+.csh-dt:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.72))}.csh-dt span{position:relative;z-index:1}.csh-dt.off{opacity:.35}
+.csh-d.big .csh-dt{height:300px;background-position:50% 42%}
+.csh-dt .csh-n{right:12px;top:12px;z-index:2}
+.csh-ft{margin-top:auto;display:flex;align-items:center;gap:10px;flex:none}
+.csh-bk{width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:inherit;cursor:pointer;flex:none}
+.csh-go{flex:1;height:54px;border:0;border-radius:14px;background:#C8102E;color:#fff;font:700 16px var(--sans,Inter,sans-serif);cursor:pointer;transition:background .2s}
+.csh-go[disabled]{background:#d9cfba;color:#8d8678;cursor:default}
+.csh-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.csh-cd{display:flex;flex-direction:column;border:0;padding:0;border-radius:18px;overflow:hidden;background:#fff;font-family:inherit;text-align:center;cursor:pointer}
+.csh-cd .im{display:block;aspect-ratio:1/.95;background-size:cover;background-position:center}
+.csh-cd .bt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:78px;padding:0 10px;line-height:1.15;font:700 16px var(--sans,Inter,sans-serif);background:#C8102E;color:#fff}.csh-cd .bt small{font:600 15px var(--sans,Inter,sans-serif);opacity:.9}
+.csh-cd.no{background:#e6dcc6}.csh-cd.no .im{opacity:.35}.csh-cd.no .bt{background:#e6dcc6;color:#1a1818}
+.csh-cd.pick{outline:3px solid #141313;outline-offset:-3px}
+.csh-dd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;animation:cshDn .25s}@keyframes cshDn{from{opacity:0;transform:translateY(-8px)}}
+.csh-dd button{height:58px;border:1.5px solid #cfc4ab;background:transparent;border-radius:14px;font:600 16px var(--sans,Inter,sans-serif);color:#1a1818;cursor:pointer;transition:opacity .2s}.csh-dd button.sel{border:2px solid #1a1818;font-weight:700}.csh-dd button.off{opacity:.4}
+.csh-fly{position:fixed;z-index:200;width:64px;height:64px;border-radius:14px;background-size:cover;background-position:center;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){.sheet.csh.in,.csh-n,.csh-dd{animation:none}}
+
+.line.flash{animation:lineFlash 1.1s ease}@keyframes lineFlash{0%{box-shadow:0 0 0 3px rgba(200,16,46,.55)}100%{box-shadow:0 1px 2px rgba(60,40,10,.06)}}
+@media(min-width:900px){
+  .drawer{top:16px!important;right:16px!important;bottom:16px!important;height:auto!important;width:420px!important;max-height:none!important;border-radius:24px!important;border:0!important;box-shadow:0 30px 80px rgba(20,10,0,.45);overflow-y:auto;transform:translateX(calc(100% + 40px))}
+  .drawer.on{transform:none}
+  .drawer .dh{padding:24px 24px 12px}.lines{padding:2px 24px 16px!important}.drawer .df{padding:18px 24px 24px!important}
+  body.panel-open main,body.panel-open footer{margin-right:max(20px,calc((100% - 1160px) / 2 + 440px - 20px))}
+}
+@media(prefers-reduced-motion:reduce){.line.flash{animation:none}}
+
+/* perfil + cliente recurrente + aviso repetir */
+#prof .dh h2{font:800 22px/1.1 var(--sans);letter-spacing:0;color:#141313}
+.pf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 16px 12px}
+.pf-tabs button{height:44px;border-radius:12px;border:1px solid #DDD3BC;background:#fff;font:700 15px var(--sans);color:#141313}
+.pf-tabs button.on{background:#C8102E;border-color:#C8102E;color:#fff}
+.pf-body{padding:0 16px 24px;display:grid;gap:8px;align-content:start}
+.pf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #DDD3BC;border-radius:12px;padding:12px 14px;color:#141313}
+.pf-row small{display:block;font-size:12px;color:#7a7468;margin-bottom:2px}
+.pf-row b{font-size:16px;font-weight:700;word-break:break-word}
+.pf-row>button,.pf-bd button.pf-add{background:none;border:0;color:#C8102E;font:700 14px var(--sans);min-height:40px;padding:0 4px}
+.pf-row.ed{display:grid}
+.pf-row.ed input,.pf-bd input{height:46px;border:1px solid #D6D3CC;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;width:100%;color:#141313}
+.pf-go{height:44px;border-radius:12px;border:0;background:#C8102E;color:#fff;font:700 15px var(--sans)}
+.pf-bd{background:#FBF4DF;border:1px solid #E8D9A6;border-radius:14px;padding:14px;display:grid;gap:8px;color:#141313}
+.pf-bd .t{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pf-bd b{font-size:16px}.pf-bd span{font-size:14px;color:#5b5648;display:block;margin-top:2px}
+.pf-oc{background:#fff;border:1px solid #DDD3BC;border-radius:14px;color:#141313;overflow:hidden}
+.pf-oh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:0;padding:14px;font:inherit;text-align:left;color:inherit}
+.pf-oh b{font-size:16px}.pf-oh small{display:block;font-size:13px;color:#7a7468;margin-top:2px;font-weight:400}
+.pf-oh i{font:800 10px var(--sans);letter-spacing:.06em;background:#C8102E;color:#fff;border-radius:6px;padding:2px 6px;margin-left:8px;vertical-align:2px;font-style:normal}
+.pf-od{padding:0 14px 14px;display:grid;gap:10px;border-top:1px solid #EFE7D4;padding-top:12px}
+.pf-it{display:grid;grid-template-columns:28px 1fr;font-size:14px}.pf-it small{display:block;color:#7a7468;font-size:12px}
+.pf-again{height:46px;border-radius:12px;border:1.5px solid #C8102E;background:transparent;color:#C8102E;font:700 15px var(--sans);width:100%}
+.pf-empty{color:#7a7468;font-size:14px;padding:8px 2px}
+#prog[hidden]{display:none!important}
+#rcCard{display:grid;gap:10px}#rcCard[hidden]{display:none}
+#rcCard .rc-c{background:#fff;border:1px solid #DDD3BC;border-radius:14px;padding:14px;color:#141313;display:grid;gap:4px}
+#rcCard h3{margin:0 0 4px;font:800 20px var(--sans)}
+#rcCard p{margin:0;font-size:15px}
+#rcCard .rc-e{justify-self:start;background:none;border:0;color:#C8102E;font:700 14px var(--sans);padding:6px 0 0;min-height:36px}
+#noteAdd{background:none;border:0;color:#141313;font:600 14px var(--sans);min-height:40px;text-align:left;padding:0}
+#noteBox.col label{display:none}
+.rpn{position:fixed;z-index:60;display:flex;align-items:center;gap:10px;width:min(340px,calc(100vw - 24px));background:#F6F0E2;color:#141313;border-radius:16px;padding:10px 10px 10px 10px;box-shadow:0 12px 36px rgba(0,0,0,.35);animation:rpin .35s ease}
+.rpn[hidden]{display:none}
+.rpn img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#fff}
+.rpn div{flex:1;min-width:0}.rpn small{display:block;font-size:12px;color:#7a7468}.rpn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpn .rp-go{height:36px;padding:0 14px;border-radius:10px;border:0;background:#C8102E;color:#fff;font:700 14px var(--sans)}
+.rpn .rp-x{width:32px;height:32px;border:0;background:none;color:#7a7468;font-size:16px}
+@keyframes rpin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 
@@ -1334,6 +1444,7 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 
   <div class="checkout-step" id="checkout2" hidden>
     <div class="df">
+      <div id="rcCard" hidden></div>
       <div class="prog" id="prog" aria-hidden="true"></div>
       <section id="sNombre">
         <h3 class="qh">¿Cuál es tu nombre?</h3>
@@ -1355,6 +1466,7 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
         </label>
       </section>
       <div id="noteBox" hidden>
+        <button id="noteAdd" type="button" hidden>+ Agregar nota al pedido</button>
         <label>Nota del pedido (opcional)
           <textarea id="cnote" rows="2" placeholder="Sin cebolla"></textarea>
         </label>
@@ -1417,9 +1529,16 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
   </section>
   <section class="pv" id="pvOrders" aria-labelledby="pvOrdersT">
     <div class="pv-head"><button class="pv-back" id="moBack" type="button" aria-label="Cerrar mi perfil">←</button><h2 id="pvOrdersT" tabindex="-1">Mi perfil</h2></div>
-    <div class="mo-list" id="moList"></div>
+    <div class="mo-list" id="moListOld"></div>
   </section>
 </div>
+
+<div class="drawer" id="prof" role="dialog" aria-label="Mi perfil" inert>
+  <div class="dh"><h2 id="pfHi">Mi perfil</h2><button class="x" id="pfClose" type="button" aria-label="Cerrar mi perfil">✕</button></div>
+  <div class="pf-tabs" id="pfTabs"></div>
+  <div class="pf-body" id="moList"></div>
+</div>
+<div class="rpn" id="rpn" hidden><img id="rpImg" alt=""><div><small>Tu último pedido</small><b id="rpName"></b></div><button class="rp-go" id="rpGo" type="button">Repetir</button><button class="rp-x" id="rpX" type="button" aria-label="Cerrar">✕</button></div>
 
 <button class="mypill" id="myOrderPill" type="button" hidden><i aria-hidden="true"></i><span id="mpTxt"></span></button>
 
@@ -1862,11 +1981,36 @@ function applyAvailability(){
     if (changed && typeof save === "function" && typeof renderCart === "function"){ save(); renderCart(); }
   }
 }
+function sortByOrder(list, ids, idOf){
+  if (!ids || !ids.length) return list;
+  const pos = new Map(ids.map((id, i) => [id, i]));
+  return list.map((x, i) => [x, i]).sort((a, b) => { const pa = pos.has(idOf(a[0])) ? pos.get(idOf(a[0])) : 1e6 + a[1], pb = pos.has(idOf(b[0])) ? pos.get(idOf(b[0])) : 1e6 + b[1]; return pa - pb; }).map(x => x[0]);
+}
+function applyOrder(order){
+  if (!order || typeof order !== "object") return;
+  try {
+    const menuEl = $("#menu"), navEl = $("#nav");
+    const cats = sortByOrder(MENU.slice(), order.cats, c => c.id);
+    MENU.splice(0, MENU.length, ...cats);
+    const profli = navEl.querySelector(".profli");
+    cats.forEach(c => {
+      const sec = document.getElementById(c.id); if (sec) menuEl.appendChild(sec);
+      const a = navEl.querySelector('a[href="#' + c.id + '"]'), li = a && a.parentElement; if (li) navEl.insertBefore(li, profli || null);
+      const ids = order.items && order.items[c.id];
+      if (ids){
+        c.items.splice(0, c.items.length, ...sortByOrder(c.items.slice(), ids, i => i.id));
+        if (sec) c.items.forEach(it => { const card = sec.querySelector('.item[data-id="' + it.id + '"]'); if (card && card.parentElement) card.parentElement.appendChild(card); });
+      }
+    });
+  } catch(e){}
+}
 async function loadAvailability(){
   try{
     const r = await fetch(AVAILABILITY_ENDPOINT + "?t=" + Date.now(), { headers:{"Accept":"application/json"}, cache:"no-store" });
     if (!r.ok) return;
-    setAvailabilityState(await r.json());
+    const data = await r.json();
+    setAvailabilityState(data);
+    applyOrder(data.order);
     applyAvailability();
   }catch(e){}
 }
@@ -1977,7 +2121,8 @@ function panelSuggest(ls){
 
   const pastaProductIds = new Set(["fetuccini","bucatini","promo-alfredo"]);
   const hasPasta = ls.some(l => pastaProductIds.has(l.it.id));
-  const hasPizza = ls.some(l => CATOF[l.it.id] === "pizzas");
+  const PIZZA_COMBOS = new Set(["combo-famiglia","combo-doble-capo","combo-mafioso","combo-complices"]);
+  const hasPizza = ls.some(l => CATOF[l.it.id] === "pizzas" || PIZZA_COMBOS.has(l.it.id));
   const beverageIds = new Set(["beb-350","beb-15","agua","jugo"]);
   const hasDrink = ls.some(l => {
     if (beverageIds.has(l.it.id)) return true;
@@ -1991,7 +2136,7 @@ function panelSuggest(ls){
   let suggestions = [];
 
   /* Pastas: prioriza proteínas; si falta bebida, la sugiere de forma sutil. Máximo 2 sugerencias. */
-  if (hasPasta){
+  if (hasPasta && !hasPizza){
     let proteins = availableMissing(["albondigas","pollo-gravy"]);
     if (!hasDrink && isProductAvailable("beb-350") && !inCart("beb-350")){
       if (proteins.length) suggestions.push({ id:proteins[0], badge:"Para tu pasta" });
@@ -2001,7 +2146,7 @@ function panelSuggest(ls){
     }
   /* Pizzas: mantiene salsas como complemento natural, sin mostrarlas en pedidos que no corresponden. */
   } else if (hasPizza){
-    suggestions = availableMissing(["top-bbq","top-pomodoro"]).slice(0,2).map((id, i) => ({ id, badge:i === 0 ? "Más vendido" : "" }));
+    suggestions = availableMissing(["top-bbq","top-pomodoro"]).slice(0,2).map(id => ({ id, badge:"" }));
   } else {
     const pool = [];
     ls.forEach(l => ((l.it.suggest && l.it.suggest.ids) || []).forEach(id => { if (!pool.includes(id)) pool.push(id); }));
@@ -2013,7 +2158,7 @@ function panelSuggest(ls){
     const context = hasPasta ? "pasta" : (hasPizza ? "pizza" : "other");
     trackOnce("upsell:" + context + ":" + ids.join(",") + ":" + ls.map(l=>l.it.id).sort().join(","), "upsell_impression", {context, suggested_product_ids:ids});
   }
-  return suggestions.length ? `<div class="sug"><p>¿Algo más?</p><div class="sug-list">${suggestions.map(x => sugRow(x.id)).join("")}</div></div>` : "";
+  return suggestions.length ? `<div class="sug"><p${hasPizza ? ' class="sug-top"' : ""}>${hasPizza ? "Agrega tu topping favorito" : "¿Algo más?"}</p><div class="sug-list">${suggestions.map(x => sugRow(x.id)).join("")}</div></div>` : "";
 }
 
 const sugBox = $("#suggest");
@@ -2078,7 +2223,22 @@ function renderCart(){
   if (count === 0){ hideSuggest(); if (drawer.classList.contains("on")) toggle(false); } else drawSuggest();
 }
 
+function flashLine(k){
+  if (typeof hideRpn === "function") hideRpn();
+  setTimeout(() => { const b = document.querySelector('#lines [data-inc="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'), ln = b && b.closest(".line"); if (ln){ ln.classList.remove("flash"); void ln.offsetWidth; ln.classList.add("flash"); } }, 460);
+}
+let autoT = 0;
+function autoOpenCart(){
+  clearTimeout(autoT);
+  autoT = setTimeout(() => { if (!drawer.classList.contains("on") && !shCtx && !cs){ toggle(true, false); flashLine(Object.keys(cart).pop()); } }, 420);
+}
+document.addEventListener("click", e => {
+  if (!drawer.classList.contains("on") || !matchMedia("(min-width:900px)").matches) return;
+  if (e.target.closest(".drawer,#cartbtn,.sheet,.shbd,.lb,#lb,#vz,button,a,input,label,select,textarea,[role=button],[data-inc],[data-dec],.mo,.moBox,#mo")) return;
+  toggle(false, false);
+});
 function toggle(open, focus){
+  if (open && typeof closeProf === "function") closeProf();
   if (open){ hideSuggest(); showCheckoutStep(1, false); track("cart_open", cartAnalytics()); }
   drawer.classList.toggle("on", open);
   scrim.classList.toggle("on", open);
@@ -2124,7 +2284,7 @@ function add(id, viaSuggestion, cOver, vOver, bOver){
   const b = Array.isArray(bOver) ? bOver : [];
   const k = [id, o, c, p, v, ...b].join("|");
   cart[k] = (cart[k] || 0) + 1;
-  save(); renderCart(); feedback(id);
+  save(); renderCart(); feedback(id); flashLine(k);
   track("product_add", {
     product_id:id, product_name:it.name, category:CATOF[id] || "",
     unit_price:unitPrice(it,o,c,p), variant:it.options ? it.options[o].label : "",
@@ -2135,9 +2295,9 @@ function add(id, viaSuggestion, cOver, vOver, bOver){
   pop(cartbtn); pop(cbadge);
   $("#live").textContent = "Agregado: " + it.name;
   if (viaSuggestion) drawSuggest();
-  else if (POST() && !c && comboOf(it, o)){ hideSuggest(); setOffer(id, k); }
+  else if (POST() && !c && comboOf(it, o) && id !== "combo-doble-capo"){ hideSuggest(); setOffer(id, k); }
   else if (it.suggest && it.suggest.popup){ hideOffer(); setSuggest({ type:"ids", it, cat:CATOF[id] }); }
-  else drawSuggest();
+  else { drawSuggest(); if (!viaSuggestion) autoOpenCart(); }
 }
 
 function change(k, d){
@@ -2157,6 +2317,7 @@ function change(k, d){
 }
 
 document.addEventListener("click", e => {
+  if (csClick(e)) return;
   const extraRow = e.target.closest(".sh-extra[data-sh-extra]");
   if (extraRow && shCtx && !e.target.closest(".sh-qty")){
     const x = extraRow.dataset.shExtra, q = shCtx.ex[x] || 0;
@@ -2215,10 +2376,14 @@ document.addEventListener("click", e => {
     const gi = +t.dataset.shBundleGroup, vi = +t.dataset.shBundleValue;
     shCtx.bundle[gi] = vi; shCtx.invalid = "";
     const itx = IDX[shCtx.id];
-    if (itx.id === "combo-famiglia" && gi === 1){ shCtx.bundle[2] = 0; shCtx.step = 2; drawSheet(); return; }
+    if (itx.id === "combo-famiglia" && gi === 1){ shCtx.bundle[2] = shCtx.bundle[0] === vi ? 5 : 0; shCtx.step = 2; drawSheet(); return; }
     const last = !itx.bundleChoices || gi >= itx.bundleChoices.length - (itx.combo ? 0 : 1);
     if (!last) shCtx.step = gi + 1;
     drawSheet(); return;
+  }
+  if (t.dataset.shFamDrink !== undefined && shCtx && shCtx.id === "combo-famiglia"){
+    shCtx.bundle[3] = +t.dataset.shFamDrink; const sx = shCtx, extras = Object.entries(sx.ex);
+    closeSheet(); add(sx.id, false, sx.c, sx.drink, sx.bundle); extras.forEach(([x, q]) => { for (let i = 0; i < q; i++) add(x, true); }); return;
   }
   if (t.dataset.shSliceInc !== undefined && shCtx && shCtx.id === "combo-famiglia"){
     const dist = [[3,3],[4,2],[2,4],[5,1],[1,5]], cur = dist[shCtx.bundle[2] < 0 ? 0 : shCtx.bundle[2]] || [3,3];
@@ -2279,7 +2444,7 @@ function showCheckoutStep(n, animate=true){
   el.classList.remove("in");
   if (animate){ void el.offsetWidth; el.classList.add("in"); }
   drawer.scrollTop = 0;
-  if (n === 2) showSub(1);
+  if (n === 2){ RC = 0; initReturning(); showSub(1); }
 }
 $("#nextCheckout").addEventListener("click", () => {
   if (!totals().count) return;
@@ -2290,9 +2455,10 @@ $("#nextCheckout").addEventListener("click", () => {
     const first = seg.querySelector('input[name="tipo"]'); if (first) first.focus();
     return;
   }
+  try { const t0 = totals(), f0 = t0.ls[0]; localStorage.setItem("carta_lastcart_v1", JSON.stringify({ cart:{ ...cart }, name:f0.it.name + (t0.ls.length > 1 ? " y más" : ""), img:f0.thumb || "" })); } catch(x){}
   track("checkout_continue", {fulfillment:tipo(), ...cartAnalytics()});
   showCheckoutStep(2, true);
-  setTimeout(() => $("#cname").focus(), 120);
+  if (!RC) setTimeout(() => $("#cname").focus(), 120);
 });
 $("#backCheckout").addEventListener("click", () => { if (checkoutStep === 2 && sub === 2) showSub(1); else showCheckoutStep(1, true); });
 
@@ -2302,10 +2468,11 @@ scrim.addEventListener("click", () => toggle(false, true));
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!lb.hidden) return closeLb();
-  if (shCtx) return closeSheet();
+  if (shCtx || cs) return closeSheet();
   if (drawer.classList.contains("on")) toggle(false, true);
 });
 
+document.addEventListener("keydown", e => { if (cs && (e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-csh-inc]")){ e.preventDefault(); e.target.click(); } });
 /* ---------- Hoja: ¿solo o combo? ---------- */
 let shCtx = null, shFrom = null;
 const hasSheet = (it, o) => !!(comboOf(it, o) || it.extras || it.drinkChoice || it.bundleChoices);
@@ -2315,6 +2482,7 @@ function sheetTotal(){
   return unitPrice(it, o, false, s.p) + (shCtx.c && cb ? cb.extra : 0) + extrasTotal;
 }
 function drawSheet(){
+  $("#sheet").classList.toggle("fam", !!(shCtx && shCtx.id === "combo-famiglia"));
   const it = IDX[shCtx.id], s = S(it.id), o = it.options ? s.o : 0, cb = comboOf(it, o);
   if (it.pickInSheet && shCtx.stage === "pick"){
     const choices = it.pick.list.map((name, i) => ({name, i})).filter(x => isSauceAvailable(x.name)).map(x => `<button type="button" class="sh-opt" role="radio" aria-checked="${s.p === x.i}" data-sh-pick="${x.i}"><span class="rd" aria-hidden="true"></span><span class="tx"><b>${esc(x.name)}</b></span><i>${fmt(basePrice(it, o, x.i))}</i></button>`).join("");
@@ -2369,7 +2537,23 @@ function drawSheet(){
     const gi = Math.max(0, Math.min(shCtx.step || 0, totalSteps - 1));
     const g = it.bundleChoices[gi];
     bundleDone = shCtx.bundle.every(v => v >= 0);
-    if (it.id === "combo-famiglia" && gi === 2){
+    if (it.id === "combo-famiglia"){
+      const FP = {"Tony Pepperoni":"pepperoni","The Good Meat":"tgm","Il Traditore":"pollo-bbq","Napolitana":"napolitana","Margarita":"margarita","Al Ajillo Boss":"ajillo","Funghi":"funghi"};
+      const ph = n => "/fotos/local/slice-" + (FP[n] || "pepperoni") + ".webp";
+      const bars = n => `<div class="fam-bars">${[1,2,3].map(i => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}</div>`;
+      const back = `<button type="button" class="sh-back fam-bk" data-sh-prev aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+      const L0 = it.bundleChoices[0].list, L3 = it.bundleChoices[3].list;
+      if (gi <= 1){
+        bundle = `<div class="sh-step">${bars(gi + 1)}<p class="fam-q">${gi ? "Segundo sabor" : "Primer sabor"}</p><div class="fam-g" role="radiogroup" aria-label="${gi ? "Segundo sabor" : "Primer sabor"}">${L0.map((n, vi) => `<button type="button" class="fam-t${gi && shCtx.bundle[0] === vi ? " sel" : ""}" role="radio" aria-checked="${shCtx.bundle[gi] === vi}" data-sh-bundle-group="${gi}" data-sh-bundle-value="${vi}"><span class="fam-ph"><img src="${ph(n)}" alt="" onerror="this.style.display='none'"></span><b>${esc(n)}</b></button>`).join("")}</div>${gi ? back : ""}</div>`;
+      } else {
+        const same = shCtx.bundle[0] === shCtx.bundle[1];
+        const dist = [[3,3],[4,2],[2,4],[5,1],[1,5]];
+        const q = dist[shCtx.bundle[2] < 0 ? 0 : shCtx.bundle[2]] || dist[0];
+        const f1 = L0[shCtx.bundle[0]], f2 = L0[shCtx.bundle[1]];
+        const row = (f, k) => `<div class="fam-r"><span class="fam-ph"><img src="${ph(f)}" alt=""></span><b>${esc(f)}</b><span class="sh-qty"><button type="button" data-sh-slice-dec="${k}"${q[k] <= 1 ? " disabled" : ""}>−</button><span>${q[k]}</span><button type="button" data-sh-slice-inc="${k}"${q[k] >= 5 ? " disabled" : ""}>+</button></span></div>`;
+        bundle = `<div class="sh-step">${bars(3)}${same ? "" : `<p class="fam-q">¿Cuántos de cada uno?</p><div class="fam-dist">${row(f1, 0)}${row(f2, 1)}</div>`}<p class="fam-q">Escoge bebida</p><div class="fam-d${same ? " solo" : ""}">${L3.map((n, vi) => `<button type="button" class="${/zero/i.test(n) ? "z" : "o"}" data-sh-fam-drink="${vi}"><b>${esc(n)}</b></button>`).join("")}</div>${back}</div>`;
+      }
+    } else if (false){
       const dist = [[3,3],[4,2],[2,4],[5,1],[1,5]];
       if (shCtx.bundle[2] < 0) shCtx.bundle[2] = 0;
       const q = dist[shCtx.bundle[2]] || dist[0];
@@ -2395,7 +2579,122 @@ function drawSheet(){
     ${it.bundleChoices && it.bundleChoices.length ? bundle : `${radios}${drink}${ex}`}
     ${showAdd ? `<button type="button" class="add sh-add" data-sh-add>+ Agregar · ${fmt(sheetTotal())}</button>` : ""}`;
 }
+
+/* ---------- Hoja de combos: una sola lógica para todos ---------- */
+const CSH = {
+  "combo-famiglia":    [{t:"items", n:6, max:2, photo:"slice", q:"Elige tus slices"}, {t:"drink", n:1, big:true, g:[3]}],
+  "combo-doble-capo":  [{t:"items", n:2, photo:"pizza", q:"Elige tus pizzas"}, {t:"combo"}],
+  "combo-mafioso":     [{t:"items", n:2, photo:"slice", q:"Elige tus slices"}, {t:"drink", n:1, g:[2]}],
+  "combo-complices":   [{t:"items", n:4, photo:"slice", q:"Elige tus slices"}, {t:"drink", n:2, g:[4,5]}],
+  "combo-duo-del-don": [{t:"items", n:2, photo:"pasta", q:"Elige tus pastas"}, {t:"drink", n:2, g:[2,3]}],
+  "combo-del-don":     [{t:"drink", n:1, g:[0]}],
+  "promo-alfredo":     [{t:"drink", n:1, g:[0]}]
+};
+const CSH_PH = {
+  slice:{"Tony Pepperoni":"pepperoni","The Good Meat":"tgm","Il Traditore":"pollo-bbq","Napolitana":"napolitana","Margarita":"margarita","Al Ajillo Boss":"ajillo","Funghi":"funghi"},
+  pasta:{"La Bolognesa del Don":"/np-bolognesa-albondigas.webp","Alfredo Gravy":"/np-alfredo-gravy.webp","Pesto Limón":"/np-pesto-lemon.webp","Carne al Vino & Ajo Parmigiano":"/np-carne-vino-ajo.webp","Carne Mechada en Salsa Mafia":"/np-mechada-mafia.webp"}
+};
+const cshPhoto = (kind, name) => kind === "slice" ? "/fotos/local/slice-" + (CSH_PH.slice[name] || "pepperoni") + ".webp"
+  : kind === "pizza" ? "/" + (CSH_PH.slice[name] || "pepperoni") + ".webp" : (CSH_PH.pasta[name] || "");
+const CSH_DRINK = {"Coca-Cola Original":"original","Coca-Cola Zero":"zero","Sprite":"sprite","Fanta":"fanta"};
+const cshDrinkImg = (name, big) => "/fotos/combo/" + (big ? "bebida-" : "mini-") + (CSH_DRINK[name] || "original") + ".webp";
+let cs = null;
+const csSum = o => Object.values(o).reduce((a, b) => a + b, 0);
+function csDone(){
+  const it = IDX[cs.id], st = CSH[cs.id][cs.step];
+  if (st.t === "items") return csSum(cs.items) === st.n;
+  if (st.t === "drink") return csSum(cs.drinks) === st.n;
+  return cs.combo === 0 || (cs.combo === 1 && cs.cdrink >= 0);
+}
+function csBundle(){
+  const it = IDX[cs.id], L = it.bundleChoices[0].list, spread = o => Object.keys(o).map(Number).sort((a, b) => a - b).flatMap(k => Array(o[k]).fill(k));
+  if (cs.id === "combo-famiglia"){
+    const ks = Object.keys(cs.items).map(Number), a = ks[0], b = ks.length > 1 ? ks[1] : a;
+    const pair = ks.length > 1 ? [cs.items[a], cs.items[b]] : [6, 0], dist = it.bundleChoices[2].list.indexOf(pair[0] + " + " + pair[1]);
+    return [a, b, dist, +Object.keys(cs.drinks)[0]];
+  }
+  if (cs.id === "combo-doble-capo") return spread(cs.items);
+  return [...spread(cs.items), ...spread(cs.drinks)];
+}
+function csTotal(){ const it = IDX[cs.id]; return it.price + (cs.combo === 1 ? comboOf(it, 0).extra : 0); }
+function drawCombo(){
+  const it = IDX[cs.id], steps = CSH[cs.id], st = steps[cs.step], multi = steps.length > 1, last = cs.step === steps.length - 1;
+  const L = it.bundleChoices[0].list;
+  const pill = (name, n, dr) => `<span class="csh-n"><button type="button" data-csh-dec="${dr ? "d" : "i"}:${name}" aria-label="Quitar uno">−</button>${n}<button type="button" data-csh-inc="${dr ? "d" : "i"}:${name}" aria-label="Agregar uno">+</button></span>`;
+  let q = "", body = "";
+  if (st.t === "items"){
+    const n = csSum(cs.items), full2 = st.max && Object.keys(cs.items).length >= st.max;
+    q = `<p class="csh-q">${st.q}<small>${n} de ${st.n}</small></p>`;
+    body = `<div class="csh-g">${L.map((name, i) => { const c = cs.items[i] || 0, off = full2 && !c;
+      return `<div class="csh-t${c ? " sel" : ""}${off ? " off" : ""}" role="button" tabindex="0" aria-label="${esc(name)}${c ? ", " + c : ""}" data-csh-inc="i:${i}"><div class="csh-ph"><img src="${esc(cshPhoto(st.photo, name))}" alt="" loading="lazy">${c ? pill(i, c, false) : ""}</div><b>${esc(name)}</b></div>`; }).join("")}</div>`;
+  } else if (st.t === "drink"){
+    const dl = drinkChoices(it, 0, 1).length ? (st.big ? ["Coca-Cola Original", "Coca-Cola Zero"] : ["Coca-Cola Original", "Coca-Cola Zero", "Sprite", "Fanta"]) : [], n = csSum(cs.drinks), many = st.n > 1;
+    q = `<p class="csh-q">${many ? "Escoge bebidas" : "Escoge bebida"}${many ? `<small>${n} de ${st.n}</small>` : ""}</p>`;
+    body = `<div class="csh-d${st.big ? " big" : ""}">${dl.map((name, i) => { const c = cs.drinks[i] || 0, off = many ? (n === st.n && !c) : (n > 0 && !c);
+      return `<div class="csh-dt${off ? " off" : ""}" role="button" tabindex="0" aria-label="${esc(name)}${c ? ", " + c : ""}" data-csh-inc="d:${i}" style="background-image:url(${esc(cshDrinkImg(name, st.big))})"><span>${esc(name)}</span>${many && c ? pill(i, c, true) : ""}</div>`; }).join("")}</div>`;
+  } else {
+    q = `<p class="csh-q">¿Lo haces combo?</p>`;
+    const dd = cs.combo === 1 ? `<div class="csh-dd">${["Coca-Cola Original", "Coca-Cola Zero"].map((name, i) => `<button type="button" class="${cs.cdrink === i ? "sel" : cs.cdrink >= 0 ? "off" : ""}" data-csh-cd="${i}">${esc(name)}</button>`).join("")}</div>` : "";
+    body = `<div class="csh-two"><button type="button" class="csh-cd${cs.combo === 1 ? " pick" : ""}" data-csh-combo="1"><i class="im" style="background-image:url(/fotos/combo/combo-si.webp)"></i><span class="bt">Palitos de Ajo + Bebida 1,5L<small>+${fmt(comboOf(it, 0).extra)}</small></span></button><button type="button" class="csh-cd no${cs.combo === 0 ? " pick" : ""}" data-csh-combo="0"><i class="im" style="background-image:url(/fotos/combo/combo-no.webp)"></i><span class="bt">Solo las pizzas<small>${fmt(it.price)}</small></span></button></div>${dd}`;
+  }
+  const ok = csDone();
+  $("#sheet").innerHTML = `<div class="csh-h"><b id="sh-t">${esc(it.name)}</b><button class="csh-x" type="button" data-csh-x aria-label="Cerrar">✕</button></div>
+    ${multi ? `<div class="csh-bars">${steps.map((_, i) => `<i${i <= cs.step ? ' class="on"' : ""}></i>`).join("")}</div>` : ""}
+    ${q}<div class="csh-body">${body}</div>
+    <div class="csh-ft">${cs.step > 0 ? `<button type="button" class="csh-bk" data-csh-prev aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<button type="button" class="csh-go" ${last ? "data-csh-add" : "data-csh-next"}${ok ? "" : " disabled"}>${last ? "Agregar al carrito" : "Continuar"}</button></div>`;
+}
+function openCombo(id){
+  cs = { id, step:0, items:{}, drinks:{}, combo:null, cdrink:-1 }; shCtx = null; shFrom = document.activeElement;
+  const sh = $("#sheet"); sh.classList.add("csh"); drawCombo();
+  $("#shbd").hidden = false; sh.hidden = false; sh.classList.remove("in"); void sh.offsetWidth; sh.classList.add("in");
+  track("combo_sheet_open", {product_id:id});
+}
+function cshFly(from, img, done){
+  const cb = cartbtn.getBoundingClientRect();
+  if (!from || !cb.width || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return done();
+  const f = document.createElement("div"); f.className = "csh-fly"; f.style.backgroundImage = "url(" + img + ")";
+  const sx = from.left + from.width / 2 - 32, sy = from.top + from.height / 2 - 32, dx = cb.left + cb.width / 2 - 32 - sx, dy = cb.top + cb.height / 2 - 32 - sy;
+  f.style.left = sx + "px"; f.style.top = sy + "px"; document.body.appendChild(f);
+  const a = f.animate([{transform:"translate(0,0) scale(1)", opacity:1}, {transform:`translate(${dx * .5}px,${dy * .5 - 90}px) scale(.7)`, opacity:1, offset:.5}, {transform:`translate(${dx}px,${dy}px) scale(.25)`, opacity:.6}], {duration:520, easing:"cubic-bezier(.4,.1,.3,1)"});
+  let fin = false; const end = () => { if (fin) return; fin = true; f.remove(); done(); }; a.onfinish = end; setTimeout(end, 700);
+}
+function csClick(e){
+  if (!cs) return false;
+  const t = e.target;
+  const el = t.closest("[data-csh-x],[data-csh-inc],[data-csh-dec],[data-csh-next],[data-csh-prev],[data-csh-add],[data-csh-combo],[data-csh-cd]");
+  if (!el || !$("#sheet").contains(el)) return false;
+  const st = CSH[cs.id][cs.step], d = el.dataset;
+  if (d.cshX !== undefined){ closeSheet(); return true; }
+  if (d.cshPrev !== undefined){ cs.step = Math.max(0, cs.step - 1); drawCombo(); return true; }
+  if (d.cshNext !== undefined){ if (csDone()){ cs.step++; drawCombo(); } return true; }
+  const tgt = k => k.startsWith("d:") ? cs.drinks : cs.items;
+  if (d.cshInc !== undefined){
+    const [kind, key] = d.cshInc.split(":"), bag = tgt(kind + ":"), total = csSum(bag), n = st.n;
+    if (kind === "d" && n === 1){ cs.drinks = {[key]:1}; }
+    else if (total < n){
+      if (kind === "i" && st.max && !(key in bag) && Object.keys(bag).length >= st.max) return true;
+      bag[key] = (bag[key] || 0) + 1;
+    }
+    drawCombo(); return true;
+  }
+  if (d.cshDec !== undefined){
+    const [kind, key] = d.cshDec.split(":"), bag = tgt(kind + ":");
+    if (bag[key] > 1) bag[key]--; else delete bag[key];
+    drawCombo(); return true;
+  }
+  if (d.cshCombo !== undefined){ cs.combo = +d.cshCombo; if (!cs.combo) cs.cdrink = -1; drawCombo(); return true; }
+  if (d.cshCd !== undefined){ cs.cdrink = +d.cshCd; drawCombo(); return true; }
+  if (d.cshAdd !== undefined){
+    if (!csDone()) return true;
+    const sx = cs, it = IDX[sx.id], rect = el.getBoundingClientRect(), bundle = csBundle();
+    const c = sx.id === "combo-doble-capo" ? sx.combo : 0, v = sx.id === "combo-doble-capo" ? sx.cdrink : -1;
+    closeSheet(); cshFly(rect, it.img, () => add(sx.id, false, c, v, bundle));
+    return true;
+  }
+  return false;
+}
 function openSheet(id){
+  if (CSH[id]) return openCombo(id);
   const it = IDX[id], s = S(id);
   if (it.pickInSheet) s.p = -1;
   else if (it.pick && s.p < 0) return add(id);
@@ -2403,7 +2702,7 @@ function openSheet(id){
   $("#shbd").hidden = false; const sh = $("#sheet"); sh.hidden = false; sh.scrollTop = 0; sh.classList.remove("in"); void sh.offsetWidth; sh.classList.add("in");
   const f = it.pickInSheet ? $('[data-sh-pick]') : ($('[data-sh-c="0"]') || $("[data-sh-bundle-group=\"0\"]") || $("[data-sh-add]")); if (f) f.focus();
 }
-function closeSheet(){ shCtx = null; $("#sheet").hidden = true; $("#shbd").hidden = true; if (shFrom && shFrom.focus) shFrom.focus(); }
+function closeSheet(){ shCtx = null; cs = null; $("#sheet").classList.remove("fam", "csh"); $("#sheet").hidden = true; $("#shbd").hidden = true; if (shFrom && shFrom.focus) shFrom.focus(); }
 $("#shbd").addEventListener("click", closeSheet);
 
 /* ---------- Ficha de producto ---------- */
@@ -2483,17 +2782,19 @@ const syncAddrSug = () => {};
 let sub = 1;
 const isFinalSub = () => sub === 2 || tipo() === "retiro";
 function renderProg(el, on){ const total = tipo() === "retiro" ? 2 : 3; el.innerHTML = Array.from({ length:total }, (_, i) => `<i class="${i < on ? "on" : ""}"></i>`).join(""); }
+let RC = 0;
 function showSub(n){
   sub = n;
-  $("#sNombre").hidden = n !== 1; $("#sDir").hidden = n !== 2;
+  $("#sNombre").hidden = n !== 1 || RC > 0; $("#sDir").hidden = n !== 2 || RC > 0;
+  $("#prog").hidden = RC > 0; $("#rcCard").hidden = RC !== 1;
   syncTipo(); syncAddrSug();
   renderProg($("#prog"), n);
   $("#err").textContent = "";
   if (n === 2) setTimeout(() => $("#caddr").focus(), 80);
 }
 function applySub(){
-  const fin = isFinalSub();
-  $("#stepNext").hidden = fin; $("#noteBox").hidden = !fin;
+  const fin = (isFinalSub() || RC === 2) && RC !== 1;
+  $("#stepNext").hidden = fin || RC > 0; $("#noteBox").hidden = !fin;
   if ($("#bdayBox")) $("#bdayBox").hidden = !(fin && bdayAsk());
   if (!fin){ ["#payOnline","#send",".wa-hint","#orderStep","#pay","#payModeLink","#waFallback"].forEach(q => { const e = document.querySelector(q); if (e) e.hidden = true; }); }
   else if (!MPCFG){ $("#send").hidden = false; document.querySelector(".wa-hint").hidden = false; $("#orderStep").hidden = false; $("#pay").hidden = !hasPay; }
@@ -2847,7 +3148,7 @@ function rateHtml(o, st){
     const dn = done ? done.find(d => d.i === i) : null, v = dn ? dn.stars : (RATE.stars[i] || 0), img = IMG_OF[it.name];
     if (done && !dn) return "";
     return `<div class="rt"><div class="rr">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<b>${esc(it.name)}</b><div class="stars" role="group" aria-label="Calificación de ${esc(it.name)}">${[1,2,3,4,5].map(n => star(n, n <= v, i, !!done)).join("")}</div></div>
-      ${dn ? (dn.comment ? `<p class="rq">${esc(dn.comment)}</p>` : "") : (v ? `<input class="rc" data-ci="${i}" maxlength="300" placeholder="¿Qué podemos mejorar? (opcional)" value="${esc(RATE.comments[i] || "")}">` : "")}</div>`;
+      ${dn ? (dn.comment ? `<p class="rq">${esc(dn.comment)}</p>` : "") : (v ? `<input class="rc" data-ci="${i}" maxlength="300" placeholder="Deja un comentario (opcional)" value="${esc(RATE.comments[i] || "")}">` : "")}</div>`;
   };
   const rows = o.items.map((it, i) => row(i, it)).join("");
   if (done) return `<div class="rate"><h4>Gracias por tu opinión</h4>${rows}</div>`;
@@ -2970,7 +3271,8 @@ window.addEventListener("pageshow", e => {
 const STAGE_LABEL = { nuevo:"Pagado", preparacion:"Preparando", listo:"Listo", entregado:"Entregado" };
 function rememberOrder(o){
   const list = lsGet(LS_ORDERS, []).filter(x => x.reference !== o.reference);
-  list.unshift({ reference:o.reference, key:PG && PG.reference === o.reference ? PG.status_key : (lsGet(LS_PENDING, null) || {}).key, short_code:o.short_code, at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo", cu:((PG && PG.form && PG.form.customer) || (lsGet(LS_PENDING, null) || {}).customer || null) });
+  const LC = lsGet("carta_lastcart_v1", {}) || {};
+  list.unshift({ cart:LC.cart || null, first:LC.name || "", img:LC.img || "", reference:o.reference, key:PG && PG.reference === o.reference ? PG.status_key : (lsGet(LS_PENDING, null) || {}).key, short_code:o.short_code, at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo", cu:((PG && PG.form && PG.form.customer) || (lsGet(LS_PENDING, null) || {}).customer || null) });
   lsSet(LS_ORDERS, list.filter(x => x.key).slice(0, 20));
   try { sendBirth(list[0].reference, list[0].key); } catch(x){}
   syncMyOrders(); syncPill();
@@ -3054,20 +3356,6 @@ async function loadNotice(){
 setTimeout(loadNotice, 1800);
 let MO = null;
 function drawMoRate(o){ const el = $("#moRate"); if (!el) return; el.innerHTML = rateHtml(o, o.paid ? (STAGE_OF[o.kitchen_status] ?? 0) : -1); }
-function openMyOrders(){
-  const list = lsGet(LS_ORDERS, []), lc = (list.find(x => x.cu) || {}).cu || {}, me = { name:lc.name, phone:lc.phone, addr:lc.address, unit:lc.unit, ...(SAVED || {}) };
-  const row = (x, last) => {
-    const when = esc(new Date(x.at).toLocaleString("es-CL", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }));
-    return `<button type="button" class="mo-item${last ? " mo-last" : ""}" data-ref="${esc(x.reference)}" data-key="${esc(x.key)}"><span><b>#${esc(x.short_code)}</b><small>${when}</small></span><b>${fmt(x.total)}</b></button>`;
-  };
-  const info = [me.phone ? esc(me.phone) : "", [me.addr, me.unit].filter(Boolean).map(esc).join(", ")].filter(Boolean).map(t => `<p>${t}</p>`).join("");
-  const card = `<div class="mo-me"><h3>${me.name ? "Hola, " + esc(me.name) : "Mi perfil"}</h3>${info || "<p>Tus datos se guardan cuando haces tu primer pedido.</p>"}</div>`;
-  $("#moList").innerHTML = card + (list.length
-    ? '<p class="mo-h">Tu último pedido</p>' + row(list[0], true) + '<div class="mo-rate" id="moRate"></div>' + (list.length > 1 ? '<p class="mo-h">Anteriores</p>' + list.slice(1).map(x => row(x, false)).join("") : "")
-    : '<p class="mo-h">Mis pedidos</p><p class="mo-empty">Aún no tienes pedidos pagados en este dispositivo.</p>');
-  openPayScreen(); showView("pvOrders");
-  if (list.length) fetchOrder(list[0].reference, list[0].key).then(o => { MO = { o, key:list[0].key }; updateEntry(o); drawMoRate(o); }).catch(() => {});
-}
 $("#moList").addEventListener("click", async e => {
   const st = e.target.closest("[data-star]");
   if (st && MO){ RATE.stars[st.dataset.i] = Number(st.dataset.star); RATE.dirty = true; drawMoRate(MO.o); const c = $("#moRate").querySelector('[data-ci="' + st.dataset.i + '"]'); if (c) c.focus({ preventScroll:true }); return; }
@@ -3090,11 +3378,114 @@ $("#moList").addEventListener("input", e => { if (e.target.dataset && e.target.d
 $("#myOrdersLink").addEventListener("click", openMyOrders);
 $("#profbtn").addEventListener("click", openMyOrders);
 $("#moBack").addEventListener("click", closePayScreen);
-$("#moList").addEventListener("click", async e => {
-  const b = e.target.closest("[data-ref]"); if (!b) return;
-  try { const o = await fetchOrder(b.dataset.ref, b.dataset.key); openTicket(o, b.dataset.key); }
-  catch(err){ b.querySelector("small").textContent = "No pudimos cargar este pedido"; }
+/* ---------- Cliente recurrente en el checkout ---------- */
+function initReturning(){
+  const me = pfMe(), ok = me.name && me.name.length > 1 && phoneRest(me.phone || "").length === 8;
+  const d = tipo() !== "retiro";
+  $("#noteAdd").hidden = true; $("#noteBox").classList.remove("col");
+  if (!ok){ RC = 0; return; }
+  RC = 1;
+  const addr = [me.addr, me.unit].filter(Boolean).join(", ");
+  $("#rcCard").innerHTML = `<div class="rc-c"><h3>Hola, ${esc(me.name.split(" ")[0])}</h3><p>${esc(me.name)}</p><p>${esc(me.phone)}</p>${d && addr ? `<p>${esc(addr)}</p>` : ""}<button class="rc-e" id="rcEdit" type="button">Editar</button></div><button class="next" id="rcUse" type="button">Usar estos datos</button>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#rcEdit")){ RC = 0; showSub(1); applySub(); setTimeout(() => $("#cname").focus(), 60); }
+  else if (e.target.closest("#rcUse")){
+    const me = pfMe(); $("#cname").value = me.name || $("#cname").value; if (me.phone) $("#cphone").value = me.phone; if (me.addr) $("#caddr").value = me.addr; if (me.unit) $("#cunit").value = me.unit;
+    if (tipo() !== "retiro" && ($("#caddr").value.trim().length < 5)){ RC = 0; showSub(2); applySub(); return; }
+    RC = 2; showSub(1); syncTipo(); $("#noteAdd").hidden = false; $("#noteBox").classList.add("col"); drawer.scrollTop = 0;
+  }
+  else if (e.target.closest("#noteAdd")){ $("#noteAdd").hidden = true; $("#noteBox").classList.remove("col"); $("#cnote").focus(); }
 });
+
+/* ---------- Mi perfil (panel lateral, reemplaza al pedido) ---------- */
+const pfMe = () => { const list = lsGet(LS_ORDERS, []), lc = (list.find(x => x.cu) || {}).cu || {}; return { name:lc.name, phone:lc.phone, addr:lc.address, unit:lc.unit, ...(SAVED || {}) }; };
+let pfTab = "datos", pfEdit = null, pfBdOpen = false, pfOpen = null;
+const prof = $("#prof");
+function closeProf(){ if (!prof.classList.contains("on")) return; prof.classList.remove("on"); prof.inert = true; if (!drawer.classList.contains("on")) document.body.classList.remove("panel-open"); }
+function openMyOrders(){
+  if (drawer.classList.contains("on")) toggle(false, false);
+  hideSuggest(); hideRpn(); pfTab = "datos"; pfEdit = null; pfBdOpen = false; pfOpen = null; drawProf();
+  prof.inert = false; prof.classList.add("on"); document.body.classList.add("panel-open");
+}
+function pfSet(k, v){
+  SAVED = { ...pfMe(), ...SAVED, [k]:v };
+  try { localStorage.setItem(PROFILE, JSON.stringify({ name:SAVED.name || "", addr:SAVED.addr || "", unit:SAVED.unit || "", phone:SAVED.phone || "", email:SAVED.email || "" })); } catch(x){}
+  if (k === "name") $("#cname").value = v; if (k === "phone") $("#cphone").value = v; if (k === "addr") $("#caddr").value = v;
+}
+function drawProf(){
+  const me = pfMe(), list = lsGet(LS_ORDERS, []);
+  $("#pfHi").textContent = me.name ? "Hola, " + me.name.split(" ")[0] : "Mi perfil";
+  $("#pfTabs").innerHTML = ["datos:Mis datos", "pedidos:Mis pedidos"].map(t => { const [k, l] = t.split(":"); return `<button type="button" data-pftab="${k}" class="${pfTab === k ? "on" : ""}">${l}</button>`; }).join("");
+  let h = "";
+  if (pfTab === "datos"){
+    const row = (l, k, v) => pfEdit === k
+      ? `<div class="pf-row ed"><label><small>${l}</small><input id="pfIn" data-k="${k}" value="${esc(v || "")}" ${k === "phone" ? 'inputmode="tel"' : ""}></label><button class="pf-go" data-pfsave="${k}" type="button">Guardar</button></div>`
+      : `<div class="pf-row"><div><small>${l}</small><b>${esc(v || "—")}</b></div><button data-pfedit="${k}" type="button">Editar</button></div>`;
+    h += row("Nombre", "name", me.name) + row("Teléfono", "phone", me.phone) + row("Dirección", "addr", [me.addr, me.unit].filter(Boolean).join(", ") && me.addr);
+    const bd = lsGet(LS_BD, null);
+    if (bd && bd.v){ const p = bd.v.split("/"); h += `<div class="pf-row"><div><small>Cumpleaños</small><b>${esc(p[0] + "/" + p[1])}</b></div></div>`; }
+    else h += `<div class="pf-bd"><div class="t"><div><b>Cumpleaños</b><span>Agrégalo y recibe un regalo</span></div>${pfBdOpen ? "" : '<button class="pf-add" id="pfBdAdd" type="button">Agregar</button>'}</div>${pfBdOpen ? '<input id="pfBd" inputmode="numeric" maxlength="14" placeholder="DD / MM / AAAA" aria-label="Fecha de cumpleaños"><button class="pf-go" id="pfBdSave" type="button">Guardar</button>' : ""}</div>`;
+  } else if (!list.length){ h = '<p class="pf-empty">Aún no tienes pedidos pagados en este dispositivo.</p>'; }
+  else h = list.map((x, i) => {
+    const when = esc(new Date(x.at).toLocaleString("es-CL", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })), open = pfOpen === x.reference;
+    return `<div class="pf-oc"><button type="button" class="pf-oh" data-pfo="${esc(x.reference)}"><span><b>#${esc(x.short_code)}</b>${i === 0 ? "<i>ÚLTIMO</i>" : ""}<small>${when}</small></span><b>${fmt(x.total)}</b></button>${open ? '<div class="pf-od" id="pfOd"><p class="pf-empty">Cargando…</p></div>' : ""}</div>`;
+  }).join("");
+  $("#moList").innerHTML = h;
+  if (pfEdit){ const el = $("#pfIn"); if (el){ el.focus(); if (pfEdit === "phone"){ el.value = phoneFmt(phoneRest(el.value)); el.addEventListener("input", () => el.value = phoneFmt(phoneRest(el.value))); } } }
+  if (pfBdOpen){ const el = $("#pfBd"); if (el){ el.focus(); el.addEventListener("input", ev => { const dg = el.value.replace(/\D/g, "").slice(0, 8); let v = [dg.slice(0, 2), dg.slice(2, 4), dg.slice(4)].filter(Boolean).join(" / "); if (ev.inputType !== "deleteContentBackward" && (dg.length === 2 || dg.length === 4)) v += " / "; el.value = v; }); } }
+  if (pfOpen) pfLoadOrder(pfOpen);
+}
+async function pfLoadOrder(ref){
+  const x = lsGet(LS_ORDERS, []).find(y => y.reference === ref); if (!x) return;
+  try {
+    const o = await fetchOrder(x.reference, x.key); if (pfOpen !== ref) return;
+    MO = { o, key:x.key }; updateEntry(o);
+    const box = $("#pfOd"); if (!box) return;
+    box.innerHTML = o.items.map(i => `<div class="pf-it"><span>${i.quantity}×</span><div><b>${esc(i.name)}</b>${i.detail && i.detail.length ? `<small>${esc(i.detail.join(" · "))}</small>` : ""}</div></div>`).join("") + '<div class="mo-rate" id="moRate"></div>' + (x.cart ? '<button class="pf-again" data-pfagain="' + esc(ref) + '" type="button">Pedir de nuevo</button>' : "");
+    drawMoRate(o);
+  } catch(e){ const box = $("#pfOd"); if (box) box.innerHTML = '<p class="pf-empty">No pudimos cargar este pedido</p>'; }
+}
+function repeatOrder(x){
+  if (!x || !x.cart) return false;
+  const n = {}; Object.entries(x.cart).forEach(([k, q]) => { if (parseKey(k)) n[k] = q; });
+  if (!Object.keys(n).length) return false;
+  cart = n; save(); renderCart(); closeProf(); hideRpn(); toggle(true, false); return true;
+}
+prof.addEventListener("click", e => {
+  const g = s => e.target.closest(s);
+  if (g("#pfClose")) return closeProf();
+  if (g("[data-pftab]")){ pfTab = g("[data-pftab]").dataset.pftab; pfEdit = null; pfBdOpen = false; return drawProf(); }
+  if (g("[data-pfedit]")){ pfEdit = g("[data-pfedit]").dataset.pfedit; return drawProf(); }
+  if (g("[data-pfsave]")){ const k = g("[data-pfsave]").dataset.pfsave, v = $("#pfIn").value.trim(); if (k === "name" && v.length < 2) return; if (k === "phone" && phoneRest(v).length < 8) return; pfSet(k, v); pfEdit = null; return drawProf(); }
+  if (g("#pfBdAdd")){ pfBdOpen = true; return drawProf(); }
+  if (g("#pfBdSave")){ const ok = bdayParse($("#pfBd").value); if (!ok){ $("#pfBd").style.borderColor = "#C8102E"; return; } lsSet(LS_BD, { v:ok.replace(/ /g, ""), sent:false }); const l = lsGet(LS_ORDERS, [])[0]; if (l) sendBirth(l.reference, l.key); pfBdOpen = false; return drawProf(); }
+  if (g("[data-pfo]")){ const r = g("[data-pfo]").dataset.pfo; pfOpen = pfOpen === r ? null : r; return drawProf(); }
+  if (g("[data-pfagain]")){ repeatOrder(lsGet(LS_ORDERS, []).find(y => y.reference === g("[data-pfagain]").dataset.pfagain)); }
+});
+document.addEventListener("click", e => {
+  if (!prof.classList.contains("on") || !matchMedia("(min-width:900px)").matches) return;
+  if (e.target.closest("#prof,#profbtn,#myOrdersLink,button,a,input,label,select,textarea,[role=button],.sheet,.shbd")) return;
+  closeProf();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && prof.classList.contains("on") && !shCtx && !cs) closeProf(); });
+
+/* ---------- Aviso de repetir último pedido (una vez, bajo el carrito) ---------- */
+let rpT = 0;
+function hideRpn(){ clearTimeout(rpT); $("#rpn").hidden = true; }
+function repeatNotice(){
+  const l = lsGet(LS_ORDERS, []), x = l[0];
+  if (!x || !x.cart || x.rp || Object.keys(cart).length || !x.first) return;
+  if (x.st !== "entregado" && Date.now() - new Date(x.at).getTime() < 2 * 3600 * 1000) return;
+  x.rp = true; lsSet(LS_ORDERS, l);
+  const r = cartbtn.getBoundingClientRect(), n = $("#rpn");
+  $("#rpName").textContent = x.first; const im = $("#rpImg"); if (x.img){ im.src = x.img; im.hidden = false; } else im.hidden = true;
+  n.style.top = Math.round(r.bottom + 80 > innerHeight ? r.top - 74 : r.bottom + 10) + "px"; n.style.right = Math.max(12, Math.round(innerWidth - r.right)) + "px";
+  n.hidden = false; rpT = setTimeout(hideRpn, 10000);
+  $("#rpGo").onclick = () => repeatOrder(x); $("#rpX").onclick = hideRpn;
+}
+setTimeout(repeatNotice, 2800);
+
 syncMyOrders(); syncPill();
 
 /* Si el cliente recargó la página o volvió desde Mercado Pago, se retoma aquí. */
@@ -3311,5 +3702,6 @@ document.addEventListener("click", e => {
 });
 
 </script>
+<script>(function(){try{fetch("/.netlify/functions/site-snow",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d&&d.snow){var s=document.createElement("script");s.src="/snow.js";document.body.appendChild(s)}}).catch(function(){})}catch(e){}})()</script>
 </body>
 </html>
