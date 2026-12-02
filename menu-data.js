@@ -7,10 +7,10 @@ const MENU = [
   { id:"combos", name:"Combos", items:[
     { id:"combo-famiglia", name:"Combo Famiglia", people:3, desc:"6 Slices a elección (máx. 2 sabores), 6 Palitos de Ajo y Bebida 1,5 L. Para 3 a 4 personas.", price:21990, img:"/combo-famiglia.webp",
       bundleChoices:[
-        { label:"Elige el primer sabor", short:"Sabor 1", list:["Tony Pepperoni","The Good Meat","Il Traditore","Napolitana","Margarita","Al Ajillo Boss","Funghi"] },
-        { label:"Elige el segundo sabor", short:"Sabor 2", list:["Tony Pepperoni","The Good Meat","Il Traditore","Napolitana","Margarita","Al Ajillo Boss","Funghi"] },
-        { label:"Tus 6 slices", short:"Distribución", list:["3 + 3","4 + 2","2 + 4","5 + 1","1 + 5"] },
-        { label:"Elige tu bebida 1.5 L", short:"Bebida", list:["Coca-Cola Original","Coca-Cola Zero","Sprite","Fanta"] }
+        { label:"Primer sabor", short:"Sabor 1", list:["Tony Pepperoni","The Good Meat","Il Traditore","Napolitana","Margarita","Al Ajillo Boss","Funghi"] },
+        { label:"Segundo sabor", short:"Sabor 2", list:["Tony Pepperoni","The Good Meat","Il Traditore","Napolitana","Margarita","Al Ajillo Boss","Funghi"] },
+        { label:"Tus 6 slices", short:"Distribución", list:["3 + 3","4 + 2","2 + 4","5 + 1","1 + 5","6 + 0"] },
+        { label:"Elige tu bebida 1.5 L", short:"Bebida", list:["Coca-Cola Original","Coca-Cola Zero"] }
       ] },
 
     { id:"combo-doble-capo", name:"Combo Padrinos", people:2, desc:"2 Pizzas de 40 cm a elección. Para 2 personas. Hazlo combo con Palitos de Ajo y Bebida 1,5 L.", price:24990, img:"/combo-doble-capo.webp",
@@ -44,8 +44,8 @@ const MENU = [
 
     { id:"combo-duo-del-don", name:"Combo 2 Mafiosos", people:2, desc:"2 Pastas a elección y 2 Bebidas Mini. Para 2 personas.", price:14990, img:"/combo-duo-del-don.webp?v=2",
       bundleChoices:[
-        { label:"Elige la pasta 1", short:"Pasta 1", list:["La Bolognesa del Don","Alfredo Gravy","Vodka Boss","Pesto Limón","Il Mechada","Picante Pastel"] },
-        { label:"Elige la pasta 2", short:"Pasta 2", list:["La Bolognesa del Don","Alfredo Gravy","Vodka Boss","Pesto Limón","Il Mechada","Picante Pastel"] },
+        { label:"Elige la pasta 1", short:"Pasta 1", list:["La Bolognesa del Don","Alfredo Gravy","Pesto Limón","Carne al Vino & Ajo Parmigiano","Carne Mechada en Salsa Mafia"] },
+        { label:"Elige la pasta 2", short:"Pasta 2", list:["La Bolognesa del Don","Alfredo Gravy","Pesto Limón","Carne al Vino & Ajo Parmigiano","Carne Mechada en Salsa Mafia"] },
         { label:"Elige tu bebida mini 1", short:"Bebida 1", list:["Coca-Cola Original","Coca-Cola Zero","Sprite","Fanta"] },
         { label:"Elige tu bebida mini 2", short:"Bebida 2", list:["Coca-Cola Original","Coca-Cola Zero","Sprite","Fanta"] }
       ] },
