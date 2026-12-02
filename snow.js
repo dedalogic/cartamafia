@@ -75,19 +75,7 @@
       d.body.appendChild(cv); size();
       w.addEventListener("resize", function () { w.clearTimeout(rt); rt = w.setTimeout(size, 200); });
       d.addEventListener("visibilitychange", function () { d.hidden ? stop() : run(); });
-      var off = false; try { off = w.localStorage.getItem("mafia_snow_off") === "1"; } catch (e) {}
-      function apply() {
-        if (off) { cv.style.opacity = "0"; stop(); } else { run(); w.requestAnimationFrame(function () { cv.style.opacity = "1"; }); }
-        sw.setAttribute("aria-checked", off ? "false" : "true"); sw.className = "mf-snow-sw" + (off ? "" : " on");
-      }
-      var st = d.createElement("style");
-      st.textContent = ".mf-snow-sw{position:fixed;top:12px;left:12px;z-index:2147483001;display:flex;align-items:center;gap:7px;height:30px;padding:0 9px 0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(12,10,9,.55);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:0/0 sans-serif}.mf-snow-sw svg{width:14px;height:14px;opacity:.9}.mf-snow-sw i{position:relative;width:26px;height:14px;border-radius:999px;background:rgba(255,255,255,.28);transition:background .2s}.mf-snow-sw i::after{content:'';position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .2s}.mf-snow-sw.on i{background:#C8102E}.mf-snow-sw.on i::after{transform:translateX(12px)}";
-      d.head.appendChild(st);
-      var sw = d.createElement("button");
-      sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Nieve");
-      sw.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><i></i>';
-      sw.addEventListener("click", function () { off = !off; try { w.localStorage.setItem("mafia_snow_off", off ? "1" : "0"); } catch (e) {} apply(); });
-      d.body.appendChild(sw); apply();
+      run(); w.requestAnimationFrame(function () { cv.style.opacity = "1"; });
     }
     function later() { (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 4000 }) : w.setTimeout(start, 2000)); }
     d.readyState === "complete" ? later() : w.addEventListener("load", later);
