@@ -477,3 +477,22 @@ test("mapa: ubica direcciones de delivery, las guarda y agrupa por calle", async
     assert.equal((await post(geoFn, { password:"mala", days:7 })).status, 401);
   } finally { globalThis.fetch = real; }
 });
+
+test("combos: carritos de la hoja unificada se validan con su detalle y precio", () => {
+  const casos = [
+    ["combo-famiglia|0|0|-1|-1|0|1|1|1", 21990, "Distribución: 4 + 2"],
+    ["combo-famiglia|0|0|-1|-1|2|2|5|0", 21990, "Distribución: 6 + 0"],
+    ["combo-doble-capo|0|1|-1|0|0|3", 29990, "Bebida: Coca-Cola Original 1.5 L"],
+    ["combo-doble-capo|0|0|-1|-1|0|3", 24990, "Pizza 2: Napolitana"],
+    ["combo-complices|0|0|-1|-1|0|0|3|4|0|2", 16990, "Slice 4: Margarita"],
+    ["combo-duo-del-don|0|0|-1|-1|3|4|1|3", 14990, "Pasta 2: Carne Mechada en Salsa Mafia"],
+    ["combo-del-don|0|0|-1|-1|2", 10990, "Bebida: Sprite"],
+    ["combo-mafioso|0|0|-1|-1|0|6|1", 9990, "Slice 2: Funghi"],
+    ["promo-alfredo|0|0|-1|-1|3", 7990, "Bebida: Fanta"]
+  ];
+  for (const [key, total, det] of casos){
+    const v = validateCart([{ key, qty:1 }], {});
+    assert.equal(v.subtotal, total, key);
+    assert.ok(v.items[0].detail.includes(det), key + " → " + det);
+  }
+});
