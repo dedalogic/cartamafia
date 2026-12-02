@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav-in{max-width:1160px;margin:0 auto;display:flex;align-items:center}
 .nav ul{position:relative;flex:1;min-width:0;list-style:none;display:flex;gap:8px;overflow-x:auto;padding:12px 8px 12px 16px;scrollbar-width:none}
-.profli{flex:none}.profbtn{display:flex;align-items:center;justify-content:center;width:46px;min-height:44px;border:1px solid #4a4642;border-radius:var(--r);background:transparent;color:#F1E7D3}
+.profbtn{flex:none;margin-left:6px;display:flex;align-items:center;justify-content:center;width:46px;min-height:44px;border:1px solid #4a4642;border-radius:var(--r);background:transparent;color:#F1E7D3}
 .profbtn:hover{border-color:#F1E7D3;color:#fff}
 .mo-me{background:#fff;border:1px solid #DDD3BC;border-radius:var(--r);padding:14px 16px;color:#141313}
 .mo-me h3{margin:0 0 6px;font-size:20px;font-weight:800}
@@ -1380,6 +1380,7 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 <nav class="nav" aria-label="Categorías de la carta">
   <div class="nav-in">
     <ul id="nav"></ul>
+    <button class="profbtn" id="profbtn" type="button" aria-label="Mi perfil y pedidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button>
     <button class="cartbtn" id="cartbtn" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-label="Ver pedido">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
       <span class="cbadge" id="cbadge" hidden>0</span>
@@ -1892,7 +1893,7 @@ function setOffer(id, k){
 }
 function pop(el){ if (!el) return; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
 
-$("#nav").innerHTML = MENU.filter(c => !c.hidden).map(c => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("") + '<li class="profli"><button class="profbtn" id="profbtn" type="button" aria-label="Mi perfil y pedidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button></li>';
+$("#nav").innerHTML = MENU.filter(c => !c.hidden).map(c => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("");
 $("#menu").innerHTML = MENU.filter(c => !c.hidden).map((c, ci) => `<section class="cat${c.compact ? " compact" : ""}" id="${c.id}" aria-labelledby="h-${c.id}">
   <h2 id="h-${c.id}">${esc(c.name)}</h2>
   ${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}
