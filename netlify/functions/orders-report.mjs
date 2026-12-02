@@ -2,13 +2,14 @@
 import { json, readJson, checkAdmin } from "./_auth.mjs";
 import { openStore } from "./_store.mjs";
 import { ORDERS_STORE } from "./_mafia-orders.mjs";
+import { rangeOf } from "./_range.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error:"Método no permitido" }, 405);
   const body = await readJson(req);
   const bad = checkAdmin(body); if (bad) return bad;
-  const days = Math.min(Math.max(parseInt(body.days, 10) || 14, 1), 60);
-  const s = openStore(ORDERS_STORE), since = Date.now() - days * 86400000;
+  const { since, until, days } = rangeOf(body, 14, 200);
+  const s = openStore(ORDERS_STORE);
   const { blobs } = await s.list({ prefix:"orders/" });
   const keys = [];
   for (const key of blobs.map(b => b.key).sort().reverse()){
@@ -20,7 +21,7 @@ export default async (req) => {
   for (let i = 0; i < keys.length; i += 25){
     const group = await Promise.all(keys.slice(i, i + 25).map(k => s.get(k, { type:"json", consistency:"strong" }).catch(() => null)));
     for (const o of group){
-      if (!o || o.status !== "paid" || new Date(o.paid_at).getTime() < since) continue;
+      if (!o || o.status !== "paid" || new Date(o.paid_at).getTime() < since || new Date(o.paid_at).getTime() >= until) continue;
       out.push({
         short_code:o.short_code, paid_at:o.paid_at, delivery_type:o.delivery_type, total:o.total, paid_total:o.paid_total,
         customer:{ name:o.customer?.name || "", phone:o.customer?.phone || "" },
