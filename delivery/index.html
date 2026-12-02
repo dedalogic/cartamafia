@@ -1337,6 +1337,17 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 .rpn .rp-go{height:36px;padding:0 14px;border-radius:10px;border:0;background:#C8102E;color:#fff;font:700 14px var(--sans)}
 .rpn .rp-x{width:32px;height:32px;border:0;background:none;color:#7a7468;font-size:16px}
 @keyframes rpin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.pf-grp{background:#fff;border:1px solid #DDD3BC;border-radius:14px;overflow:hidden}
+.pf-grp .pf-row{background:none;border:0;border-radius:0;border-bottom:1px solid #EFE7D4}
+.pf-grp .pf-row:last-child{border-bottom:0}
+.pf-row>button.pf-pen{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:#8a8478;padding:0}
+.pf-row>button.pf-pen:hover{background:#F4EFE3;color:#141313}
+.pf-bd{background:#fff;border:2px dashed #C8102E;color:#141313;padding:12px 14px;gap:10px}
+.pf-bd b{color:#141313;font-size:16px}.pf-bd span{color:#55514B;font-size:13px}
+.pf-bd .t{justify-content:flex-start;gap:12px}.pf-bd .t>div{flex:1;min-width:0}
+.pf-gi{width:40px;height:40px;border-radius:50%;background:#FDE9EC;display:grid;place-items:center;flex:none}
+.pf-bd button.pf-add{background:#C8102E;color:#fff;border-radius:10px;min-height:40px;padding:0 16px}
 </style>
 </head>
 <body>
@@ -1558,6 +1569,8 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 </section>
 
 <script src="/menu-data.js"></script>
+<script src="/combo-fotos.js"></script>
+<script>window.cf=function(n){return (window.COMBO_FOTOS&&window.COMBO_FOTOS[n])||"/fotos/combo/"+n};(function(){var o=window.cf("bebida-original.webp"),z=window.cf("bebida-zero.webp"),st=document.createElement("style");st.textContent=".fam-d .o{background-image:url("+o+")}.fam-d .z{background-image:url("+z+")}";document.head.appendChild(st)})()</script>
 <script>
 /* =====================================================================
    CONFIGURACIÓN — edita solo esta parte
@@ -2597,7 +2610,7 @@ const CSH_PH = {
 const cshPhoto = (kind, name) => kind === "slice" ? "/fotos/local/slice-" + (CSH_PH.slice[name] || "pepperoni") + ".webp"
   : kind === "pizza" ? "/" + (CSH_PH.slice[name] || "pepperoni") + ".webp" : (CSH_PH.pasta[name] || "");
 const CSH_DRINK = {"Coca-Cola Original":"original","Coca-Cola Zero":"zero","Sprite":"sprite","Fanta":"fanta"};
-const cshDrinkImg = (name, big) => "/fotos/combo/" + (big ? "bebida-" : "mini-") + (CSH_DRINK[name] || "original") + ".webp";
+const cshDrinkImg = (name, big) => cf((big ? "bebida-" : "mini-") + (CSH_DRINK[name] || "original") + ".webp");
 let cs = null;
 const csSum = o => Object.values(o).reduce((a, b) => a + b, 0);
 function csDone(){
@@ -2635,7 +2648,7 @@ function drawCombo(){
   } else {
     q = `<p class="csh-q">¿Lo haces combo?</p>`;
     const dd = cs.combo === 1 ? `<div class="csh-dd">${["Coca-Cola Original", "Coca-Cola Zero"].map((name, i) => `<button type="button" class="${cs.cdrink === i ? "sel" : cs.cdrink >= 0 ? "off" : ""}" data-csh-cd="${i}">${esc(name)}</button>`).join("")}</div>` : "";
-    body = `<div class="csh-two"><button type="button" class="csh-cd${cs.combo === 1 ? " pick" : ""}" data-csh-combo="1"><i class="im" style="background-image:url(/fotos/combo/combo-si.webp)"></i><span class="bt">Palitos de Ajo + Bebida 1,5L<small>+${fmt(comboOf(it, 0).extra)}</small></span></button><button type="button" class="csh-cd no${cs.combo === 0 ? " pick" : ""}" data-csh-combo="0"><i class="im" style="background-image:url(/fotos/combo/combo-no.webp)"></i><span class="bt">Solo las pizzas<small>${fmt(it.price)}</small></span></button></div>${dd}`;
+    body = `<div class="csh-two"><button type="button" class="csh-cd${cs.combo === 1 ? " pick" : ""}" data-csh-combo="1"><i class="im" style="background-image:url(${cf("combo-si.webp")})"></i><span class="bt">Palitos de Ajo + Bebida 1,5L<small>+${fmt(comboOf(it, 0).extra)}</small></span></button><button type="button" class="csh-cd no${cs.combo === 0 ? " pick" : ""}" data-csh-combo="0"><i class="im" style="background-image:url(${cf("combo-no.webp")})"></i><span class="bt">Solo las pizzas<small>${fmt(it.price)}</small></span></button></div>${dd}`;
   }
   const ok = csDone();
   $("#sheet").innerHTML = `<div class="csh-h"><b id="sh-t">${esc(it.name)}</b><button class="csh-x" type="button" data-csh-x aria-label="Cerrar">✕</button></div>
@@ -3421,11 +3434,11 @@ function drawProf(){
   if (pfTab === "datos"){
     const row = (l, k, v) => pfEdit === k
       ? `<div class="pf-row ed"><label><small>${l}</small><input id="pfIn" data-k="${k}" value="${esc(v || "")}" ${k === "phone" ? 'inputmode="tel"' : ""}></label><button class="pf-go" data-pfsave="${k}" type="button">Guardar</button></div>`
-      : `<div class="pf-row"><div><small>${l}</small><b>${esc(v || "—")}</b></div><button data-pfedit="${k}" type="button">Editar</button></div>`;
-    h += row("Nombre", "name", me.name) + row("Teléfono", "phone", me.phone) + row("Dirección", "addr", [me.addr, me.unit].filter(Boolean).join(", ") && me.addr);
+      : `<div class="pf-row"><div><small>${l}</small><b>${esc(v || "—")}</b></div><button class="pf-pen" data-pfedit="${k}" type="button" aria-label="Editar ${l.toLowerCase()}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>`;
+    h += '<div class="pf-grp">' + row("Nombre", "name", me.name) + row("Teléfono", "phone", me.phone) + row("Dirección", "addr", [me.addr, me.unit].filter(Boolean).join(", ") && me.addr) + '</div>';
     const bd = lsGet(LS_BD, null);
-    if (bd && bd.v){ const p = bd.v.split("/"); h += `<div class="pf-row"><div><small>Cumpleaños</small><b>${esc(p[0] + "/" + p[1])}</b></div></div>`; }
-    else h += `<div class="pf-bd"><div class="t"><div><b>Cumpleaños</b><span>Agrégalo y recibe un regalo</span></div>${pfBdOpen ? "" : '<button class="pf-add" id="pfBdAdd" type="button">Agregar</button>'}</div>${pfBdOpen ? '<input id="pfBd" inputmode="numeric" maxlength="14" placeholder="DD / MM / AAAA" aria-label="Fecha de cumpleaños"><button class="pf-go" id="pfBdSave" type="button">Guardar</button>' : ""}</div>`;
+    if (bd && bd.v){ const p = bd.v.split("/"); h += `<div class="pf-grp"><div class="pf-row"><div><small>Cumpleaños</small><b>${esc(p[0] + "/" + p[1])}</b></div></div></div>`; }
+    else h += `<div class="pf-bd"><div class="t"><i class="pf-gi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg></i><div><b>Cumpleaños</b><span>Agrégalo y recibe un regalo</span></div>${pfBdOpen ? "" : '<button class="pf-add" id="pfBdAdd" type="button">Agregar</button>'}</div>${pfBdOpen ? '<input id="pfBd" inputmode="numeric" maxlength="14" placeholder="DD / MM / AAAA" aria-label="Fecha de cumpleaños"><button class="pf-go" id="pfBdSave" type="button">Guardar</button>' : ""}</div>`;
   } else if (!list.length){ h = '<p class="pf-empty">Aún no tienes pedidos pagados en este dispositivo.</p>'; }
   else h = list.map((x, i) => {
     const when = esc(new Date(x.at).toLocaleString("es-CL", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })), open = pfOpen === x.reference;
