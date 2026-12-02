@@ -3,6 +3,7 @@
 import { json, readJson, checkAdmin } from "./_auth.mjs";
 import { openStore } from "./_store.mjs";
 import { ORDERS_STORE } from "./_mafia-orders.mjs";
+import { rangeOf } from "./_range.mjs";
 
 const GEO_STORE = "mafia-geo", GEO_KEY = "cache-v1";
 const PER_CALL = 3;                                             // direcciones nuevas por llamada (Nominatim pide 1 consulta por segundo)
@@ -43,10 +44,10 @@ export default async (req) => {
   if (req.method !== "POST") return json({ error:"Método no permitido" }, 405);
   const body = await readJson(req);
   const bad = checkAdmin(body); if (bad) return bad;
-  const days = Math.min(Math.max(parseInt(body.days, 10) || 30, 1), 180);
+  const { since, until, days } = rangeOf(body, 30, 200);
 
   // Pedidos con delivery y dirección dentro del período
-  const orders = openStore(ORDERS_STORE), since = Date.now() - days * 86400000;
+  const orders = openStore(ORDERS_STORE);
   const { blobs } = await orders.list({ prefix:"orders/" });
   const keys = [];
   for (const key of blobs.map(b => b.key).sort().reverse()){
@@ -58,7 +59,7 @@ export default async (req) => {
   for (let i = 0; i < keys.length; i += 25){
     const group = await Promise.all(keys.slice(i, i + 25).map(k => orders.get(k, { type:"json", consistency:"strong" }).catch(() => null)));
     for (const o of group){
-      if (!o || o.status !== "paid" || o.delivery_type !== "delivery" || !o.address || new Date(o.paid_at).getTime() < since) continue;
+      if (!o || o.status !== "paid" || o.delivery_type !== "delivery" || !o.address || new Date(o.paid_at).getTime() < since || new Date(o.paid_at).getTime() >= until) continue;
       total++;
       const k = addrKey(o.address); if (!k) continue;
       const e = byKey.get(k) || { address:String(o.address).trim(), count:0, amount:0 };
