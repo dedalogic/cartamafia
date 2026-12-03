@@ -239,6 +239,26 @@ export async function backfillBatch({ reset = false, budgetMs = 6500 } = {}){
   await s.setJSON("meta", meta);
   return meta;
 }
+// Pone al día a los clientes de los últimos días (idempotente): registra pedidos pagados que no quedaron en la ficha y repara el índice.
+export async function syncRecent({ days = 21, budgetMs = 6000 } = {}){
+  const s = store(), os = openStore(ORDERS_STORE), since = Date.now() - days * 86400000, t0 = Date.now(), ctx = newCtx();
+  const keys = (await os.list({ prefix:"orders/" })).blobs.map(b => b.key).sort().reverse();
+  let added = 0;
+  for (const key of keys){
+    const t = parseInt(key.slice(7).split("-")[1], 36);
+    if (Number.isFinite(t) && t < since - 86400000) break;
+    if (Date.now() - t0 > budgetMs) break;
+    const o = await os.get(key, { type:"json", consistency:"strong" });
+    if (!o || o.status !== "paid") continue;
+    const r = await registerOrder(o, { ctx });
+    if (r){ if (r.fresh) added++; else { const k = phoneKey(o.customer && o.customer.phone); if (k) ctx.rows.set(k, rowOf(r.customer)); } }
+  }
+  await flushCtx(ctx);
+  const meta = (await s.get("meta", { type:"json", consistency:"strong" })) || {};
+  meta.synced_at = new Date().toISOString();
+  await s.setJSON("meta", meta);
+  return { added };
+}
 export async function backfillStatus(){ return (await store().get("meta", { type:"json", consistency:"strong" })) || null; }
 
 /* ---------------- promos ---------------- */

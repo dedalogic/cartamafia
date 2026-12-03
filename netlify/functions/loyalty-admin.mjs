@@ -1,6 +1,6 @@
 // Panel: clientes, acciones, reportes y club de puntos. Solo administrador.
 import { json, readJson, checkAdmin } from "./_auth.mjs";
-import { readCfg, saveCfg, readIndex, segmentOf, topDow, prefCat, getCustomerDetail, backfillBatch, backfillStatus, listPromos, savePromo, deletePromo, giftDone, buildReport, SEG } from "./_loyalty.mjs";
+import { readCfg, saveCfg, readIndex, segmentOf, topDow, prefCat, getCustomerDetail, backfillBatch, backfillStatus, syncRecent, listPromos, savePromo, deletePromo, giftDone, buildReport, SEG } from "./_loyalty.mjs";
 
 const ageOf = iso => iso ? Math.floor((Date.now() - new Date(iso + "T00:00:00Z").getTime()) / 31557600000) : null;
 const daysToBirthday = iso => {
@@ -17,6 +17,7 @@ export default async (req) => {
   try {
     switch (b.action){
       case "set": return json({ config:await saveCfg(b.config || {}) });
+      case "sync": return json(await syncRecent({ days:Number(b.days) || 60 }));
       case "backfill": return json({ meta:await backfillBatch({ reset:!!b.reset }) });
       case "detail": return json({ customer:await getCustomerDetail(String(b.phone || "")) });
       case "report": return json(await buildReport({ from:b.from, to:b.to }));
@@ -28,6 +29,7 @@ export default async (req) => {
     // lista por defecto (y arranque automático de la importación del historial)
     let meta = await backfillStatus();
     if (!meta || !meta.done) meta = await backfillBatch();
+    if (meta && meta.done && (!meta.synced_at || Date.now() - Date.parse(meta.synced_at) > 120000)){ try { await syncRecent(); } catch (e){ console.error("sync", e.message); } }
     const config = await readCfg(), rows = await readIndex(), now = Date.now();
     const customers = Object.values(rows).map(r => ({
       phone:r.p, name:r.n, orders:r.o, spent:r.s, first_at:r.f, last_at:r.l, seg:segmentOf(r, now), age:ageOf(r.bd), birth:r.bd, bday_in:daysToBirthday(r.bd),

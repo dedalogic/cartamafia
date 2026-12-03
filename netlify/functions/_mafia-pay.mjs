@@ -2,6 +2,7 @@
 // que ya existían, para no depender de que otros archivos estén actualizados.
 import { getOrderByReference, updateOrder, totalsMatch, markOrderProcessed } from "./_mafia-orders.mjs";
 import { mpFetch } from "./_mp.mjs";
+import { awardForOrder } from "./_loyalty.mjs";
 
 export function recordPreference(reference, preferenceId){
   return updateOrder(reference, o => { o.attempts = (o.attempts || 0) + 1; o.mp_preference_id = preferenceId; o.payment_flow = o.payment_flow || "checkout_pro"; });
@@ -47,6 +48,7 @@ export async function reconcilePayment(payment){
   const paid = Number(payment.transaction_amount);
   if (!totalsMatch(order.total, paid)) return { outcome:"mismatch", reference, expected:order.total, paid };
   const r = await markPaymentPaid(reference, { paymentId:payment.id, status:payment.status, statusDetail:payment.status_detail, paidTotal:paid });
+  if (r && r.changed){ try { await awardForOrder(r.order); } catch (e){ console.error("loyalty", e.message); } }   // registra al cliente (antes este camino no lo hacía)
   await markOrderProcessed(reference);
   return { outcome: r.changed ? "paid" : "already", reference };
 }

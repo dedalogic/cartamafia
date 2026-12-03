@@ -53,11 +53,12 @@ export default async (req) => {
   for (const key of blobs.map(b => b.key).sort().reverse()){
     const t = parseInt(key.slice(7).split("-")[1], 36);
     if (Number.isFinite(t) && t < since - 86400000) break;
+    if (Number.isFinite(t) && t > until + 2 * 86400000) continue;      // más nuevos que el período: no se leen
     keys.push(key);
   }
   const byKey = new Map(); let total = 0;
-  for (let i = 0; i < keys.length; i += 25){
-    const group = await Promise.all(keys.slice(i, i + 25).map(k => orders.get(k, { type:"json", consistency:"strong" }).catch(() => null)));
+  for (let i = 0; i < keys.length; i += 40){
+    const group = await Promise.all(keys.slice(i, i + 40).map(k => orders.get(k, { type:"json", consistency:"strong" }).catch(() => null)));
     for (const o of group){
       if (!o || o.status !== "paid" || o.delivery_type !== "delivery" || !o.address || new Date(o.paid_at).getTime() < since || new Date(o.paid_at).getTime() >= until) continue;
       total++;
