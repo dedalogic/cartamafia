@@ -3407,7 +3407,9 @@ function bindSwipe(card){
 var _olb = window.openLb;
 window.openLb = function(btn){
   _olb(btn);
-  var card = btn.closest(".item"), it = card && IDX[card.dataset.id]; if (!it || !it._img2) return;
+  var card = btn.closest(".item"), it = card && IDX[card.dataset.id];
+  if (it && it.label && !it._img2 && !it.pendingPrice){ document.getElementById("lbp").textContent = it.label + " " + fmt(it.price); return; }   /* mismo "Desde" que la tarjeta */
+  if (!it || !it._img2) return;
   var sl = card.dataset.mode === "slice";
   document.getElementById("lbp").innerHTML = sl ? slPrice(it) : fmt(it._fam);
   document.getElementById("lbd").textContent = it.desc || "";
@@ -3598,5 +3600,6 @@ window.addEventListener("load", function(){ setTimeout(function(){ Object.keys(O
 })();
 
 </script>
+<script>(function(){var K="mafia_site_snow",on=0,c="";try{c=localStorage.getItem(K)||""}catch(e){}function load(){if(on)return;on=1;var s=document.createElement("script");s.src="/snow.js";document.body.appendChild(s)}if(c==="1")load();try{fetch("/.netlify/functions/site-snow",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){var v=d&&d.snow?"1":"0";try{localStorage.setItem(K,v)}catch(e){}if(v==="1")load();else{window.MAFIA_SNOW=false;if(window.mafiaSnowStop)window.mafiaSnowStop()}}).catch(function(){})}catch(e){}})()</script>
 </body>
 </html>
