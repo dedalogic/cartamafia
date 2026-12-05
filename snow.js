@@ -63,21 +63,45 @@
         g.restore();
       }
     }
-    function run() { if (!raf && !d.hidden) { last = 0; raf = w.requestAnimationFrame(tick); } }
+    function run() { if (!raf && !d.hidden && !off) { last = 0; raf = w.requestAnimationFrame(tick); } }
     function stop() { if (raf) { w.cancelAnimationFrame(raf); raf = 0; } }
 
+    var KEY = "mafia_snow_off", off = false, sw = null;
+    try { off = w.localStorage.getItem(KEY) === "1"; } catch (e) {}
+    function save() { try { off ? w.localStorage.setItem(KEY, "1") : w.localStorage.removeItem(KEY); } catch (e) {} }
+    function apply() {
+      if (!cv) return;
+      if (off) { stop(); cv.style.display = "none"; } else { cv.style.display = ""; run(); }
+      if (sw) sw.setAttribute("aria-checked", off ? "false" : "true");
+    }
+    /* Interruptor chico para el cliente: abajo a la izquierda, recuerda su elección. */
+    function mkSwitch() {
+      var st = d.createElement("style");
+      st.textContent = ".mf-snow-sw{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483001;display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 4px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(16,16,16,.72);color:#fff;font:600 12px/1 system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}"
+        + ".mf-snow-sw i{width:22px;height:22px;border-radius:50%;background:#8d8d8d;transition:background .2s}"
+        + ".mf-snow-sw[aria-checked=true] i{background:#fff}"
+        + ".mf-snow-sw:focus-visible{outline:2px solid #fff;outline-offset:2px}";
+      d.head.appendChild(st);
+      sw = d.createElement("button"); sw.type = "button"; sw.className = "mf-snow-sw"; sw.setAttribute("role", "switch");
+      sw.setAttribute("aria-label", "Nieve"); sw.innerHTML = "<i></i>Nieve";
+      sw.addEventListener("click", function () { off = !off; save(); apply(); });
+      d.body.appendChild(sw);
+    }
     function start() {
+      if (w.MAFIA_SNOW === false || cv) return;
       cv = d.createElement("canvas");
       cv.setAttribute("aria-hidden", "true");
-      cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 2.5s ease";
+      cv.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 1.2s ease";
       g = cv.getContext("2d"); if (!g) return;
       sprites = [sprite(0), sprite(1)];
       d.body.appendChild(cv); size();
       w.addEventListener("resize", function () { w.clearTimeout(rt); rt = w.setTimeout(size, 200); });
       d.addEventListener("visibilitychange", function () { d.hidden ? stop() : run(); });
-      run(); w.requestAnimationFrame(function () { cv.style.opacity = "1"; });
+      mkSwitch(); apply(); w.requestAnimationFrame(function () { cv.style.opacity = "1"; });
     }
-    function later() { (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 4000 }) : w.setTimeout(start, 2000)); }
-    d.readyState === "complete" ? later() : w.addEventListener("load", later);
+    w.mafiaSnowStop = function () { stop(); if (cv && cv.parentNode) cv.parentNode.removeChild(cv); if (sw && sw.parentNode) sw.parentNode.removeChild(sw); cv = null; sw = null; };
+    /* arranca apenas hay página, sin esperar a que terminen de cargar todas las imágenes */
+    function go() { w.setTimeout(start, 60); }
+    d.readyState === "loading" ? d.addEventListener("DOMContentLoaded", go) : go();
   } catch (e) {}
 })();
