@@ -2940,7 +2940,7 @@ function syncTipo(){
   
   addr.required = d;
   const tl = $("#totalLabel"), dn = $("#dnote"), dc = $("#deliveryCost");
-  const dfee = d ? deliveryFee() : 0; tl.textContent = (!d || dfee) ? "Total" : "Subtotal"; $("#total").textContent = fmt(sum + dfee);
+  const dfee = d && sum > 0 ? deliveryFee() : 0; tl.textContent = (!d || dfee) ? "Total" : "Subtotal"; $("#total").textContent = fmt(sum + dfee);
   if (dc) dc.textContent = deliveryFee() ? "+ " + fmt(deliveryFee()) : "+ Por confirmar";
   dn.textContent = "";
   dn.hidden = true;

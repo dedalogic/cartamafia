@@ -2594,7 +2594,7 @@ function syncTipo(){
   
   addr.required = d;
   const tl = $("#totalLabel"), dn = $("#dnote"), dc = $("#deliveryCost");
-  const dfee = choice !== "retiro" ? deliveryFee() : 0; tl.textContent = (choice === "retiro" || dfee) ? "Total" : "Subtotal"; $("#total").textContent = fmt(sum + dfee);
+  const dfee = choice !== "retiro" && sum > 0 ? deliveryFee() : 0; tl.textContent = (choice === "retiro" || dfee) ? "Total" : "Subtotal"; $("#total").textContent = fmt(sum + dfee);
   if (dc) dc.textContent = deliveryFee() ? "+ " + fmt(deliveryFee()) : "+ Por confirmar";
   dn.textContent = "";
   dn.hidden = true;
