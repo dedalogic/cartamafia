@@ -2893,10 +2893,10 @@ const STAGE_OF = { nuevo:0, preparacion:1, listo:2, entregado:3 };
 function stageText(o){
   const del = o.delivery_type === "delivery", s = o.kitchen_status;
   if (!o.paid) return ["Esperando la confirmación del pago", "Mercado Pago aún no confirma tu pago. No vuelvas a pagar."];
-  if (s === "preparacion") return ["Estamos preparando tu pedido", "Ya está en cocina."];
-  if (s === "listo") return del ? ["Tu pedido está listo", "Está listo para salir a reparto."] : ["Tu pedido está listo", "Ya puedes retirarlo en el local."];
-  if (s === "entregado") return ["Pedido entregado", "¡Buen provecho!"];
-  return ["Recibimos tu pedido", "La cocina lo confirmará en unos minutos."];
+  if (s === "preparacion") return ["Preparando", "Ya está en cocina."];
+  if (s === "listo") return del ? ["Listo", "Está listo para salir a reparto."] : ["Listo", "Ya puedes retirarlo en el local."];
+  if (s === "entregado") return ["Entregado", "¡Buen provecho!"];
+  return ["Recibido", "La cocina lo confirmará en unos minutos."];
 }
 const RATE = { ref:null, stars:{}, comments:{}, dirty:false, sent:false, busy:false };
 const IMG_OF = (() => { const m = {}; Object.values(IDX).forEach(it => { if (it && it.name && it.img) m[it.name] = it.img; }); return m; })();
@@ -2945,7 +2945,7 @@ function renderTicket(o){
       ${st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st || (i === st && st === 3) ? "done" : i === st ? "cur" : ""}"${i === st ? ' aria-current="step"' : ""}><span class="dot">${i < st || (i === st && st === 3) ? "✓" : ""}</span>${esc(n)}</li>`).join("")}</ol>` : ""}
       ${rateHtml(o, st)}
       ${loyHtml(o)}
-      <details class="tk-det"${st === 3 ? " open" : ""}><summary>Ver detalle</summary>
+      <details class="tk-det"><summary>Ver detalle</summary>
         <div class="tk-meta">
           <div><span>Fecha</span><b>${esc(when)}</b></div>
           <div><span>Entrega</span><b>${delivery ? "Delivery" : "Retiro en local"}</b></div>
@@ -3486,6 +3486,25 @@ html .pv{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 #pvTicket .pv-done{margin:auto 20px 0;min-height:56px;border-radius:16px;font-size:18px;font-weight:700}
 #pvTicket .tk-help{margin:0 20px 10px}
 .tk-det:not([open]){padding-bottom:0}
+
+/* ---- comprobante minimalista ---- */
+.tk-ck{display:none!important}
+.tk-ok{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:4px 0 2px}
+.tk-ok h3{flex:0 0 100%;font:500 28px/1.15 var(--sans)}
+.tk-code{font:400 14px var(--sans);color:#8a8372}
+.tk-code::before{content:"Pedido "}
+.tk-eta{margin:0;font:400 14px var(--sans);color:#8a8372}
+.tk-eta::before{content:"· "}
+.tk-track{padding:18px 10px 12px}
+.tk-track li{font-size:0!important;color:transparent}
+.tk-track li.cur{font-size:12px!important;color:#141313}
+.tk-track .dot{font-size:13px}
+#pvTicket .tk-help{margin:0 20px 8px;font-size:12px;opacity:.55}
+.rate h4{font-size:16px}
+.mypill{background:#fff;color:#141313;border:0;box-shadow:0 4px 18px rgba(0,0,0,.18);min-height:48px;font-weight:500;font-size:15px}
+.mypill i{width:10px;height:10px}
+.act-banner{border:0;background:#fff;box-shadow:0 2px 10px rgba(60,40,10,.1);border-radius:16px;font-weight:500}
+.act-banner b{font-weight:500;color:#8a8372}
 </style>
 <script>
 /* ===== MODO LOCAL: nada se agrega ni se abre; promo en cada producto ===== */
