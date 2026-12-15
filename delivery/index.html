@@ -3125,6 +3125,7 @@ function hidePayScreen(){
   try { PG && PG.brick && PG.brick.unmount(); } catch(e){}
   if (PG) PG.brick = null;
   stopTicketPoll(); $("#payScreen").hidden = true; document.body.style.overflow = ""; syncPill();
+  if (RC === 2){ RC = 1; showSub(1); applySub(); }
 }
 /* El botón "atrás" del celular cierra esta pantalla en vez de salir de la carta (salvo mientras se procesa el pago). */
 function closePayScreen(){ if (history.state && history.state.mafiaPay) history.back(); else hidePayScreen(); }
