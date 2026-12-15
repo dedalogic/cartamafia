@@ -1435,6 +1435,10 @@ html .pv{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 .pm-tiles:not([hidden]){margin-bottom:0}
 #payModeLink{display:none!important}
 .seg-main{font-weight:500!important}
+
+/* ---- barra superior: perfil y carrito sin degradado encima ---- */
+.cartbtn::before{display:none!important}
+.nav ul{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
 </style>
 </head>
 <body>
