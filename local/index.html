@@ -3457,6 +3457,35 @@ html .pv{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 .seg-main{font-weight:500!important}
 .pm-opt.noap .pmx-aptile{display:none}
 .pm-opt.noap .pmx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ---- comprobante del pedido: estilo claro (tarjetas blancas) ---- */
+.loy{display:none!important}
+.tk{margin:4px 16px 10px!important}
+.tk-body{padding:0;gap:12px}
+.tk-ok{justify-items:start;text-align:left;grid-template-columns:auto 1fr;column-gap:14px;row-gap:2px;align-items:center;padding:6px 0 4px}
+.tk-ck{grid-row:1/4;width:56px;height:56px;margin:0}
+.tk-ck svg{width:30px;height:30px}
+.tk-ok h3{font:500 24px/1.15 var(--sans);color:#141313}
+.tk-code{font:500 15px/1.2 var(--sans);letter-spacing:0;color:#6b6556}
+.tk-code::before{content:"Pedido "}
+.tk-eta{justify-self:start;margin:4px 0 0;padding:0;border:0;background:none;font:500 14px var(--sans);color:#141313}
+.tk-track{padding:20px 8px 16px;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(60,40,10,.07)}
+.tk-track li.cur{font-weight:500}
+.tk-track li:before{top:12px}
+.tk-track .dot{width:26px;height:26px}
+.rate{padding:16px;border:0;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(60,40,10,.07)}
+.rate h4{margin:0 0 4px;font-size:17px;font-weight:500}
+.rt{border:1px solid #E7DFCC;border-radius:14px;box-shadow:none}
+.rsend{min-height:52px;border-radius:16px;font-size:16px}
+.tk-det{padding:4px 16px 14px;border:0;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(60,40,10,.07)}
+.tk-det summary{font-weight:500;font-size:15px;color:#141313}
+.tk-meta{border-color:#EFE8D8}
+.tk-tot{border-color:#EFE8D8}
+.tk-tot .grand{font-size:20px;font-weight:500}
+.tk-it .q,.tk-it b,.tk-meta b,.tk-it .p{font-weight:500}
+#pvTicket .pv-done{margin:auto 20px 0;min-height:56px;border-radius:16px;font-size:18px;font-weight:700}
+#pvTicket .tk-help{margin:0 20px 10px}
+.tk-det:not([open]){padding-bottom:0}
 </style>
 <script>
 /* ===== MODO LOCAL: nada se agrega ni se abre; promo en cada producto ===== */
