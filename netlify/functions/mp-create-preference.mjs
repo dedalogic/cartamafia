@@ -58,7 +58,7 @@ export default async (req) => {
   const full = { ...minimal,
     payer:{ ...(customer.email ? { email:customer.email } : {}), name:customer.name },
     binary_mode:true,
-    payment_methods:{ installments:1, excluded_payment_types:[{ id:"ticket" }, { id:"atm" }, { id:"bank_transfer" }] },
+    payment_methods:{ installments:1, excluded_payment_types:[{ id:"ticket" }, { id:"atm" }] },
     statement_descriptor:"MAFIA"
   };
   let mp = await mpFetch("/checkout/preferences", { method:"POST", body:full });
