@@ -3445,6 +3445,15 @@ html .pv-head h2{font-size:32px;font-weight:800}
 html .pv-back{width:48px;height:48px;margin-left:-10px;border:0;background:none;color:#141313}
 html .pv-sum{border:0;border-radius:20px;background:#fff;box-shadow:0 2px 10px rgba(60,40,10,.07)}
 @media(min-width:900px){html .pv::before{display:none}}
+
+/* ---- botones principales siempre a la misma altura; sin opcion WhatsApp cuando se paga online ---- */
+#checkout1 .df{margin:0 6px calc(12px + env(safe-area-inset-bottom,0px))}
+#checkout2 .df{padding:8px 20px calc(26px + env(safe-area-inset-bottom,0px))}
+html .pv{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+.pm-tiles:not([hidden]){flex:1 1 auto;display:flex;flex-direction:column}
+.pm-tiles .pm-pay{margin-top:auto}
+.pm-tiles:not([hidden]){margin-bottom:0}
+#payModeLink{display:none!important}
 </style>
 <script>
 /* ===== MODO LOCAL: nada se agrega ni se abre; promo en cada producto ===== */
