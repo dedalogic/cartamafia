@@ -57,7 +57,7 @@ export default async (req) => {
   // Versión completa; si Mercado Pago rechaza algún campo opcional, se reintenta con la mínima.
   const full = { ...minimal,
     payer:{ ...(customer.email ? { email:customer.email } : {}), name:customer.name },
-    binary_mode:true,
+    binary_mode:false,
     payment_methods:{ installments:1, excluded_payment_types:[{ id:"ticket" }, { id:"atm" }] },
     statement_descriptor:"MAFIA"
   };
