@@ -1488,6 +1488,23 @@ html .pv{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 /* ---- barra superior: perfil y carrito sin degradado encima ---- */
 .cartbtn::before{display:none!important}
 .nav ul{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+
+/* ---- comprobante: tipografia de marca y sin cortes ---- */
+#pvTicket.on{height:min(640px,88dvh);flex:none}
+#pvTicket .tk{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+#pvTicket .tk::-webkit-scrollbar{display:none}
+#pvTicket .pv-done{flex:none}
+.tk-ok h3{font:400 40px/1 var(--serif);letter-spacing:.03em}
+.rate h4{font:400 22px/1.1 var(--serif);letter-spacing:.03em}
+.dh h2,#checkout1 .dh h2{font:400 36px/1 var(--serif);letter-spacing:.03em}
+
+html[data-type] #drawer .dh h2{font:400 36px/1 var(--serif);letter-spacing:.03em;color:#141313}
+html[data-type] .tk-ok h3{font:400 34px/1 var(--serif);letter-spacing:.03em}
+html[data-type] .rate h4{font:400 20px/1.1 var(--serif);letter-spacing:.03em}
+.rt{padding:7px 10px}.rr img{width:34px;height:34px}
+.rate{padding:14px;gap:8px}
+.rsend{min-height:46px}
+.tk-track{padding:14px 10px 10px}
 </style>
 </head>
 <body>
