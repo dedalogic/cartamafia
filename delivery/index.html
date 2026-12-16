@@ -1618,6 +1618,12 @@ body:has(#prof.on)::before{content:"";position:fixed;inset:0;z-index:49;backgrou
 .tk-det>div+div{margin-top:0!important;border-top:1px solid #EFE8D8}.tk-det>div:first-of-type{border-radius:16px 16px 0 0}.tk-det>div:last-of-type{border-radius:0 0 16px 16px}
 /* el borde de foco solo se ve al navegar con teclado: con toque o clic no aparece (evita rectángulos rojos en títulos y botones) */
 html.ptr :focus,html.ptr :focus-visible,[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none!important}
+.pv-alt{height:50px;padding:0 26px;border:0;border-radius:999px;background:#141313;color:#fff;font:700 16px var(--sans)}
+.pv-lnk{border:0;background:none;color:#6b6559;font:600 14px var(--sans);text-decoration:underline;padding:8px}
+.pv-center{gap:10px}.pv-center #pvProcP{font-size:16px}.pv-alt{margin-top:22px}.pv-note{font-size:13px!important;color:#9a9486!important;margin-top:2px!important}.pv-lnk{margin-top:18px}
+/* encabezado de las tarjetas flotantes con aire: no pegado al borde */
+html .drawer .dh{padding:26px 24px 14px!important}
+html .drawer .dh .x{margin:0}
 </style>
 </head>
 <body>
@@ -1799,7 +1805,7 @@ html.ptr :focus,html.ptr :focus-visible,[tabindex="-1"]:focus,[tabindex="-1"]:fo
     <p class="pv-err" id="pvErr" role="alert"></p>
   </section>
   <section class="pv" id="pvProc" aria-live="polite">
-    <div class="pv-center"><div class="spin" aria-hidden="true"></div><h2 id="pvProcT" tabindex="-1">Procesando pago</h2><p>Validando tu transacción</p></div>
+    <div class="pv-center"><div class="spin" aria-hidden="true"></div><h2 id="pvProcT" tabindex="-1">Procesando pago</h2><p id="pvProcP">Validando tu transacción</p><button type="button" class="pv-alt" id="pvAlt" hidden>Pagar con otro medio</button><p class="pv-note" id="pvAltN" hidden>Si se aprueba, te devolvemos el otro cobro.</p><button type="button" class="pv-lnk" id="pvProcX" hidden>Volver a la carta</button></div>
   </section>
   <section class="pv" id="pvOk" aria-live="polite">
     <div class="pv-center"><div class="okc" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 25.5l7.5 7.5L35 17"/></svg></div><h2 id="pvOkT" tabindex="-1">Pago aprobado</h2><p>Pedido confirmado</p></div>
@@ -3389,6 +3395,36 @@ async function fetchOrder(ref, key, wallet){
   return r.json();
 }
 
+let REV = 0;
+function procText(t, p){ $("#pvProcT").textContent = t; $("#pvProcP").textContent = p; $("#pvAlt").hidden = true; $("#pvAltN").hidden = true; $("#pvProcX").hidden = true; }
+/* Pago en revisión: se espera sin asustar al cliente. A los 3 minutos puede pagar con otro medio. */
+async function reviewWait(t0, wallet){
+  const mine = ++REV, t1 = Date.now();
+  if (PG) PG.busy = false;
+  openPayScreen(); procText("Pago en revisión", "Esperando a Mercado Pago"); showView("pvProc");
+  $("#pvProcX").hidden = false;
+  while (REV === mine && !$("#payScreen").hidden && $("#pvProc").classList.contains("on")){
+    await sleep(4000);
+    if (REV !== mine) return;
+    try {
+      const o = await fetchOrder(PG.reference, PG.status_key, wallet);
+      if (o.paid){ REV++; $("#pvProcX").hidden = true; return finishPaid(t0); }
+      if (o.pay_state === "rejected"){ REV++; return payRejected("Pago rechazado. Prueba con otro medio."); }
+    } catch(e){}
+    if (Date.now() - t1 > 180000 && $("#pvAlt").hidden){ $("#pvProcP").textContent = "Aún sin confirmar"; $("#pvAlt").hidden = false; $("#pvAltN").hidden = false; }
+  }
+}
+/* Pago rechazado o no completado: se puede volver a pagar de inmediato (el pedido nuevo es independiente). */
+function payRejected(msg){
+  REV++; try { localStorage.removeItem(LS_PENDING); } catch(e){}
+  try { PG && PG.brick && PG.brick.unmount(); } catch(e){}
+  $("#mpBrick").innerHTML = "";
+  if (PG && PG.form){ PG.reference = null; PG.status_key = null; PG.busy = false; $("#pmTiles").hidden = false; setCardOpen(false); $("#mpWalletBtn").disabled = false; showView("pvForm"); showPayError(msg); return; }
+  PG = null; hidePayScreen();
+  try { toggle(true, false); const er = $("#deliveryErr"); if (er) er.textContent = msg; } catch(e){}
+}
+$("#pvAlt").addEventListener("click", () => { REV++; try { localStorage.removeItem(LS_PENDING); } catch(e){} if (PG) PG.busy = false; $("#pvAlt").hidden = true; $("#pvAltN").hidden = true; hidePayScreen(); setTimeout(() => { try { $("#payOnline").click(); } catch(e){} }, 50); });
+$("#pvProcX").addEventListener("click", () => { REV++; closePayScreen(); });
 async function waitForApproval(t0){
   for (let i = 0; i < 45; i++){
     await sleep(2000);
@@ -3398,11 +3434,9 @@ async function waitForApproval(t0){
       if (o.problem === "amount_mismatch") break;
     } catch(e){}
   }
-  /* sigue sin confirmarse: se evita que el cliente pague dos veces */
-  try { PG.brick && PG.brick.unmount(); } catch(e){} PG.brick = null; $("#mpBrick").innerHTML = ""; PG.busy = false;
-  $("#pmTiles").hidden = true; $("#cardBody").hidden = true; showView("pvForm");
-  $("#pvErr").innerHTML = "Estamos confirmando tu pago con Mercado Pago. <b>No vuelvas a pagar.</b> Si tu banco ya hizo el cobro, escríbenos por " +
-    `<a style="color:#fff" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola MAFIA, necesito ayuda con mi pedido " + (PG.shortCode ? "#" + PG.shortCode : "(pago en revisión)") + ".")}" target="_blank" rel="noopener">WhatsApp</a>.`;
+  /* sigue sin confirmarse: pago en revisión (sin pedirle que pague de nuevo) */
+  try { PG.brick && PG.brick.unmount(); } catch(e){} PG.brick = null; $("#mpBrick").innerHTML = "";
+  return reviewWait(t0, false);
 }
 
 async function finishPaid(t0){
@@ -3873,35 +3907,33 @@ syncMyOrders(); syncPill();
     try { const o = await fetchOrder(vref, vkey); if (o && o.paid){ openTicket(o, vkey); return; } } catch(e){}
   }
   const p = lsGet(LS_PENDING, null);
-  if (!p || !p.reference || Date.now() - (p.at || 0) > 2 * 3600 * 1000){ if (p) try { localStorage.removeItem(LS_PENDING); } catch(e){} return; }
+  if (!p || !p.reference || Date.now() - (p.at || 0) > 24 * 3600 * 1000){ if (p) try { localStorage.removeItem(LS_PENDING); } catch(e){} return; }
   const backFromMp = back === "success" || back === "pending" || back === "failure";
-  if (backFromMp){
-    PG = { reference:p.reference, status_key:p.key, busy:true, form:null, brick:null };
-    $("#pmTiles").hidden = true; $("#cardBody").hidden = true; $("#pvSum").innerHTML = "";
-    openPayScreen(); showView("pvProc");
-    const t0 = Date.now();
-    for (let i = 0; i < (back === "failure" ? 2 : 45); i++){
-      try { const o = await fetchOrder(p.reference, p.key, true); if (o.paid) return finishPaid(t0); if (o.problem === "amount_mismatch") break; } catch(e){}
-      await sleep(2000);
-    }
-    PG.busy = false; $("#mpBrick").innerHTML = ""; showView("pvForm");
-    if (back === "failure"){
-      try { localStorage.removeItem(LS_PENDING); } catch(e){}
-      $("#pvErr").textContent = "El pago no se completó. Tu carrito sigue igual: vuelve a tus datos y prueba de nuevo.";
-    } else {
-      $("#pvErr").innerHTML = "Estamos confirmando tu pago con Mercado Pago. <b>No vuelvas a pagar.</b> Si ya te cobraron, escríbenos por " +
-        `<a style="color:#fff" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola MAFIA, necesito ayuda con mi pedido " + (p.reference ? "(pago en revisión)" : "") + ".")}" target="_blank" rel="noopener">WhatsApp</a>.`;
-    }
-    return;
-  }
-  try {
-    const o = await fetchOrder(p.reference, p.key);
-    if (o.paid){
+  if (backFromMp){ PG = { reference:p.reference, status_key:p.key, busy:true, form:null, brick:null }; $("#pmTiles").hidden = true; $("#cardBody").hidden = true; $("#pvSum").innerHTML = ""; openPayScreen(); procText("Procesando pago", "Validando tu transacción"); showView("pvProc"); }
+  const t0 = Date.now(); let o = null;
+  for (let i = 0; i < (backFromMp ? (back === "failure" ? 2 : 8) : 1); i++){
+    try { o = await fetchOrder(p.reference, p.key, true); } catch(e){ o = null; }
+    if (o && o.paid){
+      if (backFromMp) return finishPaid(t0);
       PG = { reference:p.reference, status_key:p.key, busy:false };
       cart = {}; save(); renderCart(); rememberOrder(o); openTicket(o, p.key);
       try { localStorage.removeItem(LS_PENDING); } catch(e){}
+      return;
     }
-  } catch(e){}
+    if (o && (o.problem === "amount_mismatch" || o.pay_state === "rejected" || o.pay_state === "review")) break;
+    if (backFromMp) await sleep(2000);
+  }
+  if (o && o.problem === "amount_mismatch"){
+    PG = { reference:p.reference, status_key:p.key, busy:false, form:null, brick:null }; $("#pmTiles").hidden = true; $("#cardBody").hidden = true; showView("pvForm");
+    $("#pvErr").innerHTML = "Estamos confirmando tu pago con Mercado Pago. Escríbenos por " +
+      `<a style="color:#fff" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola MAFIA, necesito ayuda con mi pedido (pago en revisión).")}" target="_blank" rel="noopener">WhatsApp</a>.`;
+    return;
+  }
+  if (o && o.pay_state === "review"){ PG = { reference:p.reference, status_key:p.key, busy:false, form:null, brick:null }; return reviewWait(t0, true); }
+  if (backFromMp && o && o.pay_state === "rejected"){ return payRejected("Pago rechazado. Prueba con otro medio."); }
+  if (backFromMp && back === "failure"){ return payRejected("Pago no completado. Prueba de nuevo."); }
+  if (backFromMp){ PG.busy = false; return reviewWait(t0, true); }   /* volvió de Mercado Pago sin resultado claro: se espera, sin pedirle que pague de nuevo */
+  if (o && o.pay_state === "rejected"){ try { localStorage.removeItem(LS_PENDING); } catch(e){} }
 })();
 
 
