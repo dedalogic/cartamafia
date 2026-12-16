@@ -10,7 +10,7 @@ export default async (req) => {
   const days = Math.min(Math.max(parseInt(body.days, 10) || 2, 1), 14);
   const orders = await listPaidOrders({ days });
   return json({ now:new Date().toISOString(), labels:KITCHEN_LABELS, orders:orders.map(o => ({
-    reference:o.reference, short_code:o.short_code, short_number:o.short_number, kitchen_status:o.kitchen_status,
+    reference:o.reference, status_key:o.status_key, short_code:o.short_code, short_number:o.short_number, kitchen_status:o.kitchen_status,
     paid_at:o.paid_at, accepted_at:o.accepted_at || null, mp_order_id:o.mercado_pago_order_id, payment_status:o.payment_status, delivery_type:o.delivery_type, address:o.address, customer:o.customer,
     items:o.cart.items.map(i => ({ name:i.name, detail:i.detail, quantity:i.quantity, unit_price:i.unit_price, total_amount:i.total_amount })),
     subtotal:o.subtotal, delivery_fee:o.delivery_fee, total:o.total, paid_total:o.paid_total,
