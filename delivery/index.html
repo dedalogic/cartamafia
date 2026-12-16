@@ -1605,6 +1605,8 @@ body:has(#prof.on)::before{content:"";position:fixed;inset:0;z-index:49;backgrou
 .pf-acc.g{flex-direction:column;align-items:stretch;gap:8px;text-align:center}.pf-acc.g>small{font-size:13px}
 .pf-acc #gBtn{display:flex;justify-content:center;min-height:44px}.pf-acc #gErr{margin:0;color:#C8102E;font-size:13px}.pf-acc #gErr:empty{display:none}
 .pf-out{background:none;border:0;color:#C8102E;font:600 14px var(--sans);padding:8px 4px;min-height:40px}
+.pv h2:focus,.pv h2:focus-visible,.pv-center h2:focus,.pv-center h2:focus-visible{outline:none!important;box-shadow:none!important}
+.tk-det>div+div{margin-top:0!important;border-top:1px solid #EFE8D8}.tk-det>div:first-of-type{border-radius:16px 16px 0 0}.tk-det>div:last-of-type{border-radius:0 0 16px 16px}
 </style>
 </head>
 <body>
@@ -3447,6 +3449,7 @@ const ETA = { retiro:25, delivery:40 };   /* minutos que se muestran al cliente 
 let LASTO = null;
 function renderTicket(o){
   LASTO = o;
+  const tkEl = $("#tk"), detOpen = !!tkEl.querySelector("details.tk-det[open]"), scrollTop = tkEl.scrollTop;
   const when = new Date(o.paid_at || o.created_at).toLocaleString("es-CL", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
   const delivery = o.delivery_type === "delivery", st = o.paid ? (STAGE_OF[o.kitchen_status] ?? 0) : -1, [h, sub] = stageText(o);
   const eta = !o.paid || st > 1 ? "" : (delivery ? ETA.delivery : ETA.retiro);
@@ -3475,9 +3478,12 @@ function renderTicket(o){
         </div>
       </details>
     </div>`;
+  if (detOpen){ const d = tkEl.querySelector("details.tk-det"); if (d) d.open = true; }
+  tkEl.scrollTop = scrollTop;
   const wa = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola MAFIA, necesito ayuda con mi pedido #" + o.short_code + ".");
   $("#tkHelp").innerHTML = `<a href="${wa}" target="_blank" rel="noopener">¿Necesitas ayuda con este pedido?</a>`;
 }
+$("#tk").addEventListener("toggle", e => { if (e.target.open) setTimeout(() => e.target.scrollIntoView({ block:"nearest", behavior:"smooth" }), 30); }, true);
 let TK = null, tkTimer = null;
 function stopTicketPoll(){ clearInterval(tkTimer); tkTimer = null; }
 function openTicket(o, key){
