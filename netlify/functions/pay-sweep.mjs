@@ -6,7 +6,7 @@ import { ORDERS_STORE, updateOrder } from "./_mafia-orders.mjs";
 import { mpConfigured, getMpOrder, reconcileOrder } from "./_mp.mjs";
 import { searchPaymentsByRef, reconcilePayment } from "./_mafia-pay.mjs";
 
-const MIN_AGE = 2 * 60000, MAX_AGE = 6 * 3600000;
+const MIN_AGE = 2 * 60000, MAX_AGE = 24 * 3600000;
 
 export async function sweep(){
   if (!mpConfigured()) return { skipped:"sin token" };
