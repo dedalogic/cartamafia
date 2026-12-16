@@ -455,7 +455,6 @@ main.wide{max-width:1240px}
   <header class="top">
     <button class="ico menu" id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <h1 class="disp" id="title">Inicio</h1>
-    <button class="ico" id="soundBtn" type="button" aria-label="Sonido de alertas" aria-pressed="false"></button>
     <a class="carta" href="/delivery/" target="_blank" rel="noopener">Ver carta</a>
   </header>
 
@@ -1088,6 +1087,12 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
   .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
   .bcol{display:grid;padding:12px;border-radius:20px;background:var(--bg2);min-height:60vh}
 }
+
+/* filtro por día y barra mínima */
+.obar{gap:8px}.obar span{font-size:13px;color:var(--muted)}
+.sndwarn{margin-left:auto;height:34px;padding:0 12px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent);font:700 13px var(--sans)}
+.ofil{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ofil input{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 14px var(--sans)}
 </style>`);
 
 async function loadClients(){
@@ -1464,7 +1469,22 @@ const hhmm = d => new Date(d).toLocaleTimeString("es-CL", { hour:"2-digit", minu
 const ago = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? "ahora" : m < 60 ? "hace " + m + " min" : "hace " + Math.floor(m / 60) + " h"; };
 const waNum = p => { let d = String(p || "").replace(/\D/g, ""); if (d.length === 9 && d[0] === "9") d = "56" + d; return d; };
 const pendingN = () => S.orders.filter(o => o.kitchen_status === "nuevo").length;
-const inTab = st => S.orders.filter(o => o.kitchen_status === st).sort((a, b) => st === "entregado" ? b.paid_at.localeCompare(a.paid_at) : a.paid_at.localeCompare(b.paid_at));
+const DAYMS2 = 86400000;
+const startOfDay = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+function viewOrders(){
+  if (S.pf === "hoy" || !S.pf){ const t0 = startOfDay(Date.now()); return S.orders.filter(o => o.kitchen_status !== "entregado" || new Date(o.paid_at).getTime() >= t0); }   /* hoy + lo que siga pendiente */
+  return S.hist || [];
+}
+const findOrder = ref => S.orders.find(x => x.reference === ref) || (S.hist || []).find(x => x.reference === ref);
+async function loadHist(){
+  if (S.pf === "hoy" || !S.pf){ S.hist = null; drawOrders(); return; }
+  const day = S.pf === "ayer" ? startOfDay(Date.now() - DAYMS2) : startOfDay(S.pDate + "T12:00:00");
+  S.hist = []; S.histBusy = true; drawOrders();
+  try { const d = await call(API.ord, { from:day, to:day + DAYMS2 }); S.hist = d.orders || []; }
+  catch(e){ toast("No se pudo cargar"); }
+  S.histBusy = false; drawOrders();
+}
+const inTab = st => viewOrders().filter(o => o.kitchen_status === st).sort((a, b) => st === "entregado" ? b.paid_at.localeCompare(a.paid_at) : a.paid_at.localeCompare(b.paid_at));
 
 /* sonido, pantalla encendida y alarma mientras haya pedidos sin aceptar */
 let soundOn = false, ctx = null, lock = null, alarm = null, flash = null;
@@ -1476,8 +1496,11 @@ function ring(){
     const t = t0 + d; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .15); o.start(t); o.stop(t + .16); });
 }
 async function keepAwake(){ try { if (navigator.wakeLock && !lock){ lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => lock = null); } } catch(e){} }
-function setSound(on){ soundOn = on; if (on){ audioReady(); keepAwake(); } const b = $("#soundBtn"); b.setAttribute("aria-pressed", on); b.innerHTML = on ? I.bell : I.bellOff; b.style.color = on ? "var(--text)" : "var(--muted)"; b.title = on ? "Sonido activo" : "Sonido apagado"; syncAlarm(); if (route() === "pedidos") drawOrders(); }
-$("#soundBtn").onclick = () => setSound(!soundOn);
+function setSound(){ soundOn = true; audioReady(); keepAwake(); syncAlarm(); }   /* el sonido siempre está activo: no se puede apagar */
+{ const sb = $("#soundBtn"); if (sb) sb.remove(); soundOn = true; }
+/* si el navegador bloquea el audio (por ejemplo al recargar), el primer toque lo activa */
+["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, () => { audioReady(); keepAwake(); }, { passive:true }));
+setInterval(() => { const w = $("#sndwarn"); if (w) w.hidden = !!ctx && ctx.state === "running"; }, 1500);
 function syncAlarm(){
   const n = pendingN(); clearInterval(alarm); clearInterval(flash);
   const base = "MAFIA · " + VIEWS[route()];
@@ -1512,7 +1535,13 @@ async function loadOrders(){
 }
 
 function vOrders(){
-  $("#view").innerHTML = `<div class="ord" id="ord"><div class="obar"><i></i><div><b>Recibiendo pedidos</b><span>Pedidos web hasta las 23:30</span></div></div><div class="otabs" id="otabs"></div><div class="board" id="board"></div><section class="dcol" id="dcol"></section></div>`;
+  $("#view").innerHTML = `<div class="ord" id="ord"><div class="obar"><i></i><span>Pedidos web hasta las 23:30</span><button type="button" class="sndwarn" id="sndwarn" hidden>Activar sonido</button></div><div class="ofil" id="ofil"></div><div class="otabs" id="otabs"></div><div class="board" id="board"></div><section class="dcol" id="dcol"></section></div>`;
+  $("#ofil").onclick = e => {
+    const b = e.target.closest("[data-pf]"); if (!b) return;
+    S.pf = b.dataset.pf; S.sel = null; if (S.pf === "fecha" && !S.pDate) S.pDate = ymd(new Date());
+    loadHist();
+  };
+  $("#ofil").onchange = e => { if (e.target.id === "pDate" && e.target.value){ S.pDate = e.target.value; S.sel = null; loadHist(); } };
   $("#otabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b){ S.tab = b.dataset.tab; S.sel = null; drawOrders(); } };
   $("#board").onclick = e => {
     const a = e.target.closest("[data-act]"); if (a){ e.stopPropagation(); a.disabled = true; actOrder(a.dataset.ref, a.dataset.act); return; }
@@ -1551,17 +1580,21 @@ function avisoMsg(o, to){
   return "";
 }
 function actOrder(ref, to){
-  const o = S.orders.find(x => x.reference === ref); if (!o) return;
+  const o = findOrder(ref); if (!o) return;
   if ((to === "preparacion" || to === "entregado") && o.customer && o.customer.phone) waOpen(o.customer.phone, avisoMsg(o, to));   /* se abre ahora, dentro del toque, para que el navegador lo permita */
   move(to, ref);
 }
 function drawOrders(){
   if (!$("#ord")) return;
+  { const pf = S.pf || "hoy", fe = $("#ofil");
+    const sig = pf + (S.pDate || "");
+    if (fe.dataset.sig !== sig){ fe.dataset.sig = sig;
+      fe.innerHTML = `<div class="rs-tabs">${[["hoy", "Hoy"], ["ayer", "Ayer"], ["fecha", "Fecha"]].map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${pf === k}">${l}</button>`).join("")}</div>${pf === "fecha" ? `<input type="date" id="pDate" value="${esc(S.pDate || ymd(new Date()))}" max="${ymd(new Date())}">` : ""}`; } }
   $("#otabs").innerHTML = STATES.map(st => { const n = inTab(st).length; return `<button class="otab${st === "nuevo" && n ? " hot" : ""}" type="button" data-st="${st}" data-tab="${st}" aria-pressed="${S.tab === st}">${TAB[st]}<b>${n}</b></button>`; }).join("");
   $("#board").innerHTML = STATES.map(st => { const L = inTab(st);
-    return `<section class="bcol${st === S.tab ? " on" : ""}" data-st="${st}"><h3><i></i>${TAB[st]}<b>${L.length}</b></h3>${st === "nuevo" && L.length ? `<p class="bhint">Ingrésalos en Fudo antes de aceptar</p>` : ""}${L.length ? L.map(ocard).join("") : `<p class="bnone">Vacío</p>`}</section>`; }).join("");
-  $("#ord").classList.toggle("has-sel", !!S.sel && !!S.orders.find(x => x.reference === S.sel));
-  const o = S.orders.find(x => x.reference === S.sel);
+    return `<section class="bcol${st === S.tab ? " on" : ""}" data-st="${st}"><h3><i></i>${TAB[st]}<b>${L.length}</b></h3>${L.length ? L.map(ocard).join("") : `<p class="bnone">${S.histBusy ? "Cargando…" : "Vacío"}</p>`}</section>`; }).join("");
+  $("#ord").classList.toggle("has-sel", !!S.sel && !!findOrder(S.sel));
+  const o = findOrder(S.sel);
   const sig = o ? JSON.stringify([o.reference, o.kitchen_status, o.duplicate_payments, S.msgOpen === o.reference, o.ratings]) : "";
   if (sig !== S.sig || !o){ S.sig = sig; drawDetail(o); }          /* no se redibuja si nada cambió (así no se pierde un mensaje que estás editando) */
 }
@@ -1611,7 +1644,7 @@ function drawDetail(o){
     </div>`;
 }
 async function move(to, ref){
-  const o = S.orders.find(x => x.reference === (ref || S.sel)); if (!o) return;
+  const o = findOrder(ref || S.sel); if (!o) return;
   try {
     await call(API.upd, { reference:o.reference, kitchen_status:to });
     o.kitchen_status = to; if (to !== "nuevo" && !o.accepted_at) o.accepted_at = new Date().toISOString();

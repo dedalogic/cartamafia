@@ -154,17 +154,18 @@ export function publicOrderView(o){
 }
 
 // Vista para la caja: pedidos pagados recientes, los más nuevos primero.
-export async function listPaidOrders({ days = 2, limit = 150 } = {}){
+export async function listPaidOrders({ days = 2, limit = 150, since: from, until = Infinity } = {}){
   const s = store();
   const { blobs } = await s.list({ prefix:"orders/" });
-  const since = Date.now() - days * 86400000;
+  const since = from ?? Date.now() - days * 86400000;
   const keys = blobs.map(b => b.key).sort().reverse();
   const out = [];
   for (const key of keys){
     const ref = key.slice(7), t = parseInt(ref.split("-")[1], 36);
     if (Number.isFinite(t) && t < since - 86400000) break;               // las claves van por fecha: las demás son más viejas
+    if (Number.isFinite(t) && until !== Infinity && t > until + 2 * 86400000) continue;   // más nuevas que el rango pedido
     const o = await s.get(key, { type:"json", consistency:"strong" });
-    if (o && o.status === "paid" && new Date(o.paid_at).getTime() >= since) out.push(o);
+    if (o && o.status === "paid" && new Date(o.paid_at).getTime() >= since && new Date(o.paid_at).getTime() < until) out.push(o);
     if (out.length >= limit) break;
   }
   return out.sort((a, b) => (b.paid_at || "").localeCompare(a.paid_at || ""));
