@@ -1544,7 +1544,10 @@ const rateLink = o => location.origin + "/delivery/?ped=" + encodeURIComponent(o
 function avisoMsg(o, to){
   const c = o.customer || {}, n = (c.name || "").trim().split(/\s+/)[0], hola = n ? "Hola " + n + ", " : "Hola, ";
   if (to === "preparacion") return hola + "recibimos tu pedido #" + o.short_code + " y lo estamos preparando.";
-  if (to === "entregado") return hola + (o.delivery_type === "delivery" ? "tu pedido #" + o.short_code + " va en camino." : "gracias por retirar tu pedido #" + o.short_code + ".") + " Cuéntanos cómo estuvo: " + rateLink(o);
+  if (to === "entregado"){   /* segundo mensaje del mismo chat: sin saludo */
+    const t = o.delivery_type === "delivery" ? "tu pedido #" + o.short_code + " va en camino." : "gracias por retirar tu pedido #" + o.short_code + ".";
+    return (n ? n + ", " + t : t.charAt(0).toUpperCase() + t.slice(1)) + " Cuéntanos cómo estuvo: " + rateLink(o);
+  }
   return "";
 }
 function actOrder(ref, to){
