@@ -1588,6 +1588,16 @@ html[data-type] .tk-ok h3{text-align:center;margin:0 0 6px}
 .pf-st.prep::before{background:#E8AE2F}.pf-st.ready::before{background:#C8102E}
 .pf-track{height:46px;border-radius:12px;border:0;background:#C8102E;color:#fff;font:700 15px var(--sans);width:100%;margin-bottom:8px}
 .pf-oh i.pf-st,.mo-item i.pf-st{margin-left:10px}
+
+/* ---- tarjetas flotantes: todas centradas y del mismo tamano ---- */
+.drawer,.drawer.s2{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:min(440px,calc(100vw - 32px))!important;height:min(640px,calc(100dvh - 48px))!important;max-height:none!important;border:0!important;border-radius:28px!important;box-shadow:0 20px 60px rgba(0,0,0,.28)!important;transform:translate(-50%,-47%) scale(.97)!important;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .25s ease!important}
+.drawer.on{transform:translate(-50%,-50%)!important;opacity:1;pointer-events:auto}
+.scrim{display:block!important}
+.payscreen{align-items:center!important;justify-content:center!important}
+.pv,#pvTicket.on{width:min(440px,calc(100vw - 32px))!important;height:min(640px,calc(100dvh - 48px))!important;margin:0!important;border-radius:28px!important;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.drawer::before,.pv::before{display:none!important}
+body.panel-open main,body.panel-open footer{margin-right:0!important}
+body:has(#prof.on)::before{content:"";position:fixed;inset:0;z-index:49;background:rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
