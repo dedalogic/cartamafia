@@ -3820,8 +3820,11 @@ syncMyOrders(); syncPill();
 
 /* Si el cliente recargó la página o volvió desde Mercado Pago, se retoma aquí. */
 (async function resume(){
-  const q = new URLSearchParams(location.search), back = q.get("mp");
-  if (back){ try { history.replaceState(history.state, "", location.pathname + location.hash); } catch(e){} }
+  const q = new URLSearchParams(location.search), back = q.get("mp"), vref = q.get("ped"), vkey = q.get("k");
+  if (back || vref){ try { history.replaceState(history.state, "", location.pathname + location.hash); } catch(e){} }
+  if (vref && vkey){   /* enlace del aviso de entrega: abre el pedido para calificarlo */
+    try { const o = await fetchOrder(vref, vkey); if (o && o.paid){ openTicket(o, vkey); return; } } catch(e){}
+  }
   const p = lsGet(LS_PENDING, null);
   if (!p || !p.reference || Date.now() - (p.at || 0) > 2 * 3600 * 1000){ if (p) try { localStorage.removeItem(LS_PENDING); } catch(e){} return; }
   const backFromMp = back === "success" || back === "pending" || back === "failure";
