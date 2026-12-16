@@ -1659,6 +1659,7 @@ function onDetailClick(e){
   if (vp){ const k = String(vp.dataset.pf || "").replace(/\D/g, "").slice(-9); if (k){ S.cxSel = k; S.cxTab = "res"; S.cxDet = null; S.loy = null; location.hash = "#/clientes"; } return; }
   const wa = e.target.closest("#wa");
   if (wa){ waOpen(wa.dataset.phone, ""); return; }
+  const un = e.target.closest("#undo"); if (un){ move(un.dataset.to, S.sel); return; }   /* devolver un pedido solo lo mueve: no abre WhatsApp */
   const b = e.target.closest("[data-to]"); if (b) actOrder(S.sel, b.dataset.to);
 }
 async function loadSnow(){ try { S.snow = (await call(API.snow, { action:"get" })).snow; if (route() === "nieve") vSnow(); } catch(e){} }
