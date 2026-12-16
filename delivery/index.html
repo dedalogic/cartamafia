@@ -1557,6 +1557,23 @@ html[data-type] .tk-ok h3{text-align:center;margin:0 0 6px}
 .rt{padding:5px 10px}.rr img{width:32px;height:32px}
 .rate{padding:12px 14px;gap:6px}
 .rsend{min-height:44px}
+
+/* pedido en la barra superior */
+#myOrderPill{display:none!important}
+.nav-in{position:relative}
+.ordbtn{position:relative;flex:none;margin-left:6px;display:flex;align-items:center;justify-content:center;width:46px;min-height:44px;border:1px solid #4a4642;border-radius:var(--r);background:transparent;color:#F1E7D3;cursor:pointer}
+.ordbtn[hidden],.ordpop[hidden]{display:none}
+.ordbtn[aria-expanded="true"]{background:#F1E7D3;border-color:#F1E7D3;color:#141313}
+.ordbtn .od{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#1FA45A;border:2px solid #141313;box-sizing:content-box}
+.ordbtn[aria-expanded="true"] .od{border-color:#F1E7D3}
+.ordbtn.prep .od,.ordpop.prep .od{background:#E8AE2F}.ordbtn.ready .od,.ordpop.ready .od{background:#C8102E}
+.ordbtn.prep .od,.ordbtn.ready .od{animation:pvpulse 1.2s infinite}
+.ordpop{position:absolute;top:calc(100% + 8px);right:14px;z-index:40;width:min(260px,calc(100vw - 28px));padding:16px;border-radius:20px;background:#fff;color:#141313;box-shadow:0 10px 30px rgba(0,0,0,.28);display:grid;gap:4px}
+.ordpop::before{content:"";position:absolute;top:-6px;right:72px;width:12px;height:12px;background:#fff;transform:rotate(45deg);border-radius:2px}
+.op-t{display:flex;align-items:center;gap:8px;font:500 20px/1.2 var(--sans)}
+.op-t .od{width:10px;height:10px;border-radius:50%;background:#1FA45A;flex:none}
+.op-c{font:400 14px var(--sans);color:#8a8372}
+.op-go{margin-top:12px;min-height:46px;border:0;border-radius:14px;background:#C8102E;color:#fff;font:700 16px var(--sans);cursor:pointer}
 </style>
 </head>
 <body>
@@ -1590,10 +1607,12 @@ html[data-type] .tk-ok h3{text-align:center;margin:0 0 6px}
   <div class="nav-in">
     <ul id="nav"></ul>
     <button class="profbtn" id="profbtn" type="button" aria-label="Mi perfil y pedidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button>
+    <button class="ordbtn" id="ordbtn" type="button" aria-label="Mi pedido" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l1 5H5z"/><path d="M5 8v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/></svg><i class="od" aria-hidden="true"></i></button>
     <button class="cartbtn" id="cartbtn" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-label="Ver pedido">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
       <span class="cbadge" id="cbadge" hidden>0</span>
     </button>
+    <div class="ordpop" id="ordpop" hidden><div class="op-t"><i class="od"></i><span id="opSt"></span></div><div class="op-c" id="opCode"></div><button class="op-go" id="opGo" type="button">Ver pedido</button></div>
   </div>
 </nav>
 
@@ -3511,16 +3530,32 @@ function updateEntry(o){
   syncPill(); syncBanner();
 }
 const activeOrder = () => lsGet(LS_ORDERS, []).find(x => x.st !== "entregado" && Date.now() - new Date(x.at).getTime() < 12 * 3600 * 1000);
+
+function syncOrdNav(a){
+  const b = $("#ordbtn"), pop = $("#ordpop"); if (!b) return;
+  b.hidden = !a;
+  if (!a){ pop.hidden = true; b.setAttribute("aria-expanded","false"); return; }
+  const cls = a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "";
+  b.className = "ordbtn" + cls; pop.className = "ordpop" + cls; pop.hidden = pop.hidden;
+  $("#opSt").textContent = a.st === "entregado" ? "Entregado" : (STAGE_LABEL[a.st] || "Pagado");
+  $("#opCode").textContent = "Pedido #" + a.short_code;
+  $("#opGo").textContent = a.st === "entregado" ? "Opinar" : "Ver pedido";
+}
+function setOrdPop(open){ const b = $("#ordbtn"); $("#ordpop").hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); }
+$("#ordbtn").addEventListener("click", e => { e.stopPropagation(); setOrdPop($("#ordpop").hidden); });
+document.addEventListener("click", e => { if (!$("#ordpop").hidden && !e.target.closest("#ordpop")) setOrdPop(false); });
+$("#opGo").addEventListener("click", () => { setOrdPop(false); $("#myOrderPill").click(); });
 function syncPill(){
   const a = activeOrder(), p = $("#myOrderPill"); if (!p) return;
   syncBanner();
+  syncOrdNav(a || ratableOrder());
   p.hidden = !a || !$("#payScreen").hidden;
   if (!a) return;
   $("#mpTxt").textContent = "Mi pedido #" + a.short_code + " · " + (STAGE_LABEL[a.st] || "Pagado");
   p.className = "mypill" + (a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "");
 }
 $("#myOrderPill").addEventListener("click", async () => {
-  const a = activeOrder(); if (!a) return;
+  const a = activeOrder() || ratableOrder(); if (!a) return;
   try { openTicket(await fetchOrder(a.reference, a.key), a.key); } catch(e){ openMyOrders(); }
 });
 setInterval(async () => {
@@ -3528,7 +3563,7 @@ setInterval(async () => {
   try { updateEntry(await fetchOrder(a.reference, a.key)); } catch(e){}
 }, 20000);
 function syncMyOrders(){ const b = $("#myOrdersLink"); if (b) b.hidden = true; syncBanner(); }
-const ratableOrder = () => lsGet(LS_ORDERS, []).find(x => x.st === "entregado" && !x.rated && Date.now() - new Date(x.at).getTime() < 24 * 3600 * 1000);
+function ratableOrder(){ return lsGet(LS_ORDERS, []).find(x => x.st === "entregado" && !x.rated && Date.now() - new Date(x.at).getTime() < 24 * 3600 * 1000); }
 var bannerOrder = null;
 function syncBanner(){
   const bn = $("#actBanner"); if (!bn) return;
