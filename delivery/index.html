@@ -1620,7 +1620,7 @@ body:has(#prof.on)::before{content:"";position:fixed;inset:0;z-index:49;backgrou
 html.ptr :focus,html.ptr :focus-visible,[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none!important}
 .pv-alt{height:50px;padding:0 26px;border:0;border-radius:999px;background:#141313;color:#fff;font:700 16px var(--sans)}
 .pv-lnk{border:0;background:none;color:#6b6559;font:600 14px var(--sans);text-decoration:underline;padding:8px}
-.pv-center #pvProcP{max-width:300px;line-height:1.4}
+.pv-center{gap:10px}.pv-center #pvProcP{font-size:16px}.pv-alt{margin-top:22px}.pv-note{font-size:13px!important;color:#9a9486!important;margin-top:2px!important}.pv-lnk{margin-top:18px}
 /* encabezado de las tarjetas flotantes con aire: no pegado al borde */
 html .drawer .dh{padding:26px 24px 14px!important}
 html .drawer .dh .x{margin:0}
@@ -1805,7 +1805,7 @@ html .drawer .dh .x{margin:0}
     <p class="pv-err" id="pvErr" role="alert"></p>
   </section>
   <section class="pv" id="pvProc" aria-live="polite">
-    <div class="pv-center"><div class="spin" aria-hidden="true"></div><h2 id="pvProcT" tabindex="-1">Procesando pago</h2><p id="pvProcP">Validando tu transacción</p><button type="button" class="pv-alt" id="pvAlt" hidden>Pagar con otro medio</button><button type="button" class="pv-lnk" id="pvProcX" hidden>Volver a la carta</button></div>
+    <div class="pv-center"><div class="spin" aria-hidden="true"></div><h2 id="pvProcT" tabindex="-1">Procesando pago</h2><p id="pvProcP">Validando tu transacción</p><button type="button" class="pv-alt" id="pvAlt" hidden>Pagar con otro medio</button><p class="pv-note" id="pvAltN" hidden>Si se aprueba, te devolvemos el otro cobro.</p><button type="button" class="pv-lnk" id="pvProcX" hidden>Volver a la carta</button></div>
   </section>
   <section class="pv" id="pvOk" aria-live="polite">
     <div class="pv-center"><div class="okc" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 25.5l7.5 7.5L35 17"/></svg></div><h2 id="pvOkT" tabindex="-1">Pago aprobado</h2><p>Pedido confirmado</p></div>
@@ -3396,12 +3396,12 @@ async function fetchOrder(ref, key, wallet){
 }
 
 let REV = 0;
-function procText(t, p){ $("#pvProcT").textContent = t; $("#pvProcP").textContent = p; $("#pvAlt").hidden = true; $("#pvProcX").hidden = true; }
+function procText(t, p){ $("#pvProcT").textContent = t; $("#pvProcP").textContent = p; $("#pvAlt").hidden = true; $("#pvAltN").hidden = true; $("#pvProcX").hidden = true; }
 /* Pago en revisión: se espera sin asustar al cliente. A los 3 minutos puede pagar con otro medio. */
 async function reviewWait(t0, wallet){
   const mine = ++REV, t1 = Date.now();
   if (PG) PG.busy = false;
-  openPayScreen(); procText("Pago en revisión", "Mercado Pago lo está confirmando. Puede tardar unos minutos."); showView("pvProc");
+  openPayScreen(); procText("Pago en revisión", "Esperando a Mercado Pago"); showView("pvProc");
   $("#pvProcX").hidden = false;
   while (REV === mine && !$("#payScreen").hidden && $("#pvProc").classList.contains("on")){
     await sleep(4000);
@@ -3409,9 +3409,9 @@ async function reviewWait(t0, wallet){
     try {
       const o = await fetchOrder(PG.reference, PG.status_key, wallet);
       if (o.paid){ REV++; $("#pvProcX").hidden = true; return finishPaid(t0); }
-      if (o.pay_state === "rejected"){ REV++; return payRejected("Tu pago fue rechazado. Prueba con otro medio de pago."); }
+      if (o.pay_state === "rejected"){ REV++; return payRejected("Pago rechazado. Prueba con otro medio."); }
     } catch(e){}
-    if (Date.now() - t1 > 180000 && $("#pvAlt").hidden){ $("#pvProcP").textContent = "¿Lo necesitas ya? Puedes pagar con otro medio. Si este pago se aprueba, te devolvemos el cobro."; $("#pvAlt").hidden = false; }
+    if (Date.now() - t1 > 180000 && $("#pvAlt").hidden){ $("#pvProcP").textContent = "Aún sin confirmar"; $("#pvAlt").hidden = false; $("#pvAltN").hidden = false; }
   }
 }
 /* Pago rechazado o no completado: se puede volver a pagar de inmediato (el pedido nuevo es independiente). */
@@ -3423,7 +3423,7 @@ function payRejected(msg){
   PG = null; hidePayScreen();
   try { toggle(true, false); const er = $("#deliveryErr"); if (er) er.textContent = msg; } catch(e){}
 }
-$("#pvAlt").addEventListener("click", () => { REV++; try { localStorage.removeItem(LS_PENDING); } catch(e){} if (PG) PG.busy = false; $("#pvAlt").hidden = true; hidePayScreen(); setTimeout(() => { try { $("#payOnline").click(); } catch(e){} }, 50); });
+$("#pvAlt").addEventListener("click", () => { REV++; try { localStorage.removeItem(LS_PENDING); } catch(e){} if (PG) PG.busy = false; $("#pvAlt").hidden = true; $("#pvAltN").hidden = true; hidePayScreen(); setTimeout(() => { try { $("#payOnline").click(); } catch(e){} }, 50); });
 $("#pvProcX").addEventListener("click", () => { REV++; closePayScreen(); });
 async function waitForApproval(t0){
   for (let i = 0; i < 45; i++){
@@ -3930,8 +3930,8 @@ syncMyOrders(); syncPill();
     return;
   }
   if (o && o.pay_state === "review"){ PG = { reference:p.reference, status_key:p.key, busy:false, form:null, brick:null }; return reviewWait(t0, true); }
-  if (backFromMp && o && o.pay_state === "rejected"){ return payRejected("Tu pago fue rechazado. Prueba con otro medio de pago."); }
-  if (backFromMp && back === "failure"){ return payRejected("El pago no se completó. Tu carrito sigue igual: prueba de nuevo."); }
+  if (backFromMp && o && o.pay_state === "rejected"){ return payRejected("Pago rechazado. Prueba con otro medio."); }
+  if (backFromMp && back === "failure"){ return payRejected("Pago no completado. Prueba de nuevo."); }
   if (backFromMp){ PG.busy = false; return reviewWait(t0, true); }   /* volvió de Mercado Pago sin resultado claro: se espera, sin pedirle que pague de nuevo */
   if (o && o.pay_state === "rejected"){ try { localStorage.removeItem(LS_PENDING); } catch(e){} }
 })();
