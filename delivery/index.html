@@ -3718,7 +3718,7 @@ function bdReqCheck(){
   if (!falta){ if (el) el.hidden = true; return; }
   if (!el){
     el = document.createElement("div"); el.id = "bdReq";
-    el.innerHTML = '<div class="bx"><h4>Un último paso</h4><p>Ingresa tu fecha de nacimiento para activar tu cuenta.</p><input id="bdReqIn" type="text" inputmode="numeric" autocomplete="bday" placeholder="DD / MM / AAAA" maxlength="14" aria-label="Fecha de nacimiento"><p id="bdReqH"></p><button type="button" class="go" id="bdReqGo" disabled>Guardar</button><button type="button" class="out" id="bdReqOut">Salir de la cuenta</button></div>';
+    el.innerHTML = '<div class="bx"><h4>Tenemos regalos en tu cumpleaños</h4><p>¿Cuándo naciste?</p><input id="bdReqIn" type="text" inputmode="numeric" autocomplete="bday" placeholder="DD / MM / AAAA" maxlength="14" aria-label="Fecha de nacimiento"><p id="bdReqH">Recuerda usar datos reales y te sorprenderemos ese día.</p><button type="button" class="go" id="bdReqGo" disabled>Guardar</button><button type="button" class="out" id="bdReqOut">Salir de la cuenta</button></div>';
     document.body.appendChild(el);
     const inp = el.querySelector("#bdReqIn"), go = el.querySelector("#bdReqGo"), h = el.querySelector("#bdReqH");
     inp.addEventListener("input", ev => {
@@ -3726,7 +3726,7 @@ function bdReqCheck(){
       let v = [dg.slice(0, 2), dg.slice(2, 4), dg.slice(4)].filter(Boolean).join(" / ");
       if (ev.inputType !== "deleteContentBackward" && (dg.length === 2 || dg.length === 4)) v += " / ";
       inp.value = v; const ok = dg.length === 8 ? bdayParse(v) : null;
-      go.disabled = !ok; h.textContent = dg.length === 8 && !ok ? "Revisa la fecha." : "";
+      go.disabled = !ok; h.textContent = dg.length === 8 && !ok ? "Revisa la fecha." : "Recuerda usar datos reales y te sorprenderemos ese día.";
     });
     go.onclick = () => {
       const ok = bdayParse(inp.value); if (!ok) return;
