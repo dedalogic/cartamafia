@@ -6,6 +6,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { json, readJson } from "./_auth.mjs";
 import { openStore } from "./_store.mjs";
+import { phoneKey, getCustomer, setBirth, parseBirth } from "./_loyalty.mjs";
 import { getOrderByReference, statusKeyOk, shortCode } from "./_mafia-orders.mjs";
 
 const CLIENT_ID = "581103414357-t7g02g2gfllag0gcgejapp0nikk3qtf7.apps.googleusercontent.com";
@@ -55,6 +56,16 @@ export async function handle(req, cuentas, env, deps = {}){
     acc.pedidos = acc.pedidos.sort((a, z) => z.t - a.t).slice(0, 100);
     const bd = birthOk(b.birth); if (bd && !acc.birth) acc.birth = bd;
     await cuentas.setJSON("c/" + sub, acc);
+    // El cumpleaños de la cuenta también queda en la ficha del cliente (por teléfono), para ver su edad en Clientes.
+    if (acc.birth && !deps.sinFidelidad){
+      try {
+        const iso = parseBirth(acc.birth);
+        for (const p of acc.pedidos.slice(0, 5)){
+          const o = await getOrder(p.reference), k = phoneKey(o && o.customer && o.customer.phone); if (!k) continue;
+          const c = await getCustomer(k); if (c && !c.birth && iso) await setBirth(k, iso);
+        }
+      } catch {}
+    }
   }
   const pedidos = [];
   for (const p of acc.pedidos.slice(0, 20)){
