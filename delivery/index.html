@@ -3432,7 +3432,7 @@ function stageText(o){
 const RATE = { ref:null, stars:{}, comments:{}, dirty:false, sent:false, busy:false };
 const IMG_OF = (() => { const m = {}; Object.values(IDX).forEach(it => { if (it && it.name && it.img) m[it.name] = it.img; }); return m; })();
 function rateHtml(o, st){
-  if (!o.paid || st < 2) return "";
+  if (!o.paid || st < 3) return "";
   if (RATE.ref !== o.reference){ RATE.ref = o.reference; RATE.stars = {}; RATE.comments = {}; RATE.dirty = false; RATE.sent = false; }
   const done = o.ratings && o.ratings.items ? o.ratings.items : null;
   const star = (n, on, i, ro) => `<button type="button" class="star${on ? " on" : ""}" ${ro ? "disabled" : `data-star="${n}" data-i="${i}"`} aria-label="${n} de 5">★</button>`;
