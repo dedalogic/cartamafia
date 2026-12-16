@@ -1282,7 +1282,6 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
       <span class="cbadge" id="cbadge" hidden>0</span>
     </button>
-    <div class="ordpop" id="ordpop" hidden><button class="op-x" id="opX" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="op-t"><i class="od"></i><span id="opSt"></span></div><div class="op-c" id="opCode"></div><button class="op-go" id="opGo" type="button">Ver pedido</button></div>
   </div>
 </nav>
 
@@ -1821,8 +1820,7 @@ function setOffer(id, k){
 }
 function pop(el){ if (!el) return; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
 
-$("#nav").innerHTML = MENU.filter(c => !c.hidden).map(c => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("") + '<li class="profli"><button class="profbtn" id="profbtn" type="button" aria-label="Mi perfil y pedidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button>
-    <button class="ordbtn" id="ordbtn" type="button" aria-label="Mi pedido" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l1 5H5z"/><path d="M5 8v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/></svg><i class="od" aria-hidden="true"></i></button></li>';
+$("#nav").innerHTML = MENU.filter(c => !c.hidden).map(c => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("") + '<li class="profli"><button class="profbtn" id="profbtn" type="button" aria-label="Mi perfil y pedidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button></li>';
 $("#menu").innerHTML = MENU.filter(c => !c.hidden).map((c, ci) => `<section class="cat${c.compact ? " compact" : ""}" id="${c.id}" aria-labelledby="h-${c.id}">
   <h2 id="h-${c.id}">${esc(c.name)}</h2>
   ${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}
@@ -3046,20 +3044,9 @@ function updateEntry(o){
 const activeOrder = () => lsGet(LS_ORDERS, []).find(x => x.st !== "entregado" && Date.now() - new Date(x.at).getTime() < 12 * 3600 * 1000);
 
 function syncOrdNav(a){
-  const b = $("#ordbtn"), pop = $("#ordpop"); if (!b) return;
-  b.hidden = !a;
-  if (!a){ pop.hidden = true; b.setAttribute("aria-expanded","false"); return; }
-  const cls = a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "";
-  b.className = "ordbtn" + cls; pop.className = "ordpop" + cls; pop.hidden = pop.hidden;
-  $("#opSt").textContent = a.st === "entregado" ? "Entregado" : (STAGE_LABEL[a.st] || "Pagado");
-  $("#opCode").textContent = "Pedido #" + a.short_code;
-  $("#opGo").textContent = a.st === "entregado" ? "Opinar" : "Ver pedido";
+  const b = $("#profbtn"); if (!b) return;
+  b.className = "profbtn" + (a ? " ord" + (a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "") : "");
 }
-function setOrdPop(open){ const b = $("#ordbtn"); $("#ordpop").hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); }
-$("#ordbtn").addEventListener("click", e => { e.stopPropagation(); setOrdPop($("#ordpop").hidden); });
-document.addEventListener("click", e => { if (!$("#ordpop").hidden && !e.target.closest("#ordpop")) setOrdPop(false); });
-$("#opX").addEventListener("click", () => setOrdPop(false));
-$("#opGo").addEventListener("click", () => { setOrdPop(false); $("#myOrderPill").click(); });
 function syncPill(){
   const a = activeOrder(), p = $("#myOrderPill"); if (!p) return;
   syncBanner();
@@ -3098,7 +3085,7 @@ function openMyOrders(){
   const list = lsGet(LS_ORDERS, []), lc = (list.find(x => x.cu) || {}).cu || {}, me = { name:lc.name, phone:lc.phone, addr:lc.address, unit:lc.unit, ...(SAVED || {}) };
   const row = (x, last) => {
     const when = esc(new Date(x.at).toLocaleString("es-CL", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }));
-    return `<button type="button" class="mo-item${last ? " mo-last" : ""}" data-ref="${esc(x.reference)}" data-key="${esc(x.key)}"><span><b>#${esc(x.short_code)}</b><small>${when}</small></span><b>${fmt(x.total)}</b></button>`;
+    return `<button type="button" class="mo-item${last ? " mo-last" : ""}" data-ref="${esc(x.reference)}" data-key="${esc(x.key)}"><span><b>#${esc(x.short_code)}</b>${x.st ? `<i class="pf-st${x.st === "preparacion" ? " prep" : x.st === "listo" ? " ready" : ""}">${esc(STAGE_LABEL[x.st] || "Pagado")}</i>` : ""}<small>${when}</small></span><b>${fmt(x.total)}</b></button>`;
   };
   const info = [me.phone ? esc(me.phone) : "", [me.addr, me.unit].filter(Boolean).map(esc).join(", ")].filter(Boolean).map(t => `<p>${t}</p>`).join("");
   const card = `<div class="mo-me"><h3>${me.name ? "Hola, " + esc(me.name) : "Mi perfil"}</h3>${info || "<p>Tus datos se guardan cuando haces tu primer pedido.</p>"}</div>`;
@@ -3617,6 +3604,16 @@ html[data-type] .tk-ok h3{text-align:center;margin:0 0 6px}
 
 .op-x{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:#8a8372;cursor:pointer}
 .op-t{padding-right:32px}
+
+/* pedido en curso: punto en el perfil y estado en el ultimo pedido */
+.ordbtn,.ordpop{display:none!important}
+.profbtn{position:relative}
+.profbtn.ord::after{content:"";position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#1FA45A;border:2px solid #141313;box-sizing:content-box}
+.profbtn.ord.prep::after{background:#E8AE2F;animation:pvpulse 1.2s infinite}.profbtn.ord.ready::after{background:#C8102E;animation:pvpulse 1.2s infinite}
+.mo-item i.pf-st{font:500 13px var(--sans);font-style:normal;margin-left:8px;display:inline-flex;align-items:center;gap:6px;color:#141313}
+.pf-st::before{content:"";width:8px;height:8px;border-radius:50%;background:#1FA45A}
+.pf-st.prep::before{background:#E8AE2F}.pf-st.ready::before{background:#C8102E}
+.pf-oh i.pf-st,.mo-item i.pf-st{margin-left:10px}
 </style>
 <script>
 /* ===== MODO LOCAL: nada se agrega ni se abre; promo en cada producto ===== */

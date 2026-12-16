@@ -1577,6 +1577,17 @@ html[data-type] .tk-ok h3{text-align:center;margin:0 0 6px}
 
 .op-x{position:absolute;top:10px;right:10px;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:#8a8372;cursor:pointer}
 .op-t{padding-right:32px}
+
+/* pedido en curso: punto en el perfil y estado en Mis pedidos */
+.ordbtn,.ordpop{display:none!important}
+.profbtn{position:relative}
+.profbtn.ord::after{content:"";position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:#1FA45A;border:2px solid #141313;box-sizing:content-box}
+.profbtn.ord.prep::after{background:#E8AE2F;animation:pvpulse 1.2s infinite}.profbtn.ord.ready::after{background:#C8102E;animation:pvpulse 1.2s infinite}
+.pf-oh i.pf-st{background:none;color:#141313;font:500 13px var(--sans);letter-spacing:0;padding:0;margin:0;display:inline-flex;align-items:center;gap:6px;vertical-align:baseline}
+.pf-st::before{content:"";width:8px;height:8px;border-radius:50%;background:#1FA45A}
+.pf-st.prep::before{background:#E8AE2F}.pf-st.ready::before{background:#C8102E}
+.pf-track{height:46px;border-radius:12px;border:0;background:#C8102E;color:#fff;font:700 15px var(--sans);width:100%;margin-bottom:8px}
+.pf-oh i.pf-st,.mo-item i.pf-st{margin-left:10px}
 </style>
 </head>
 <body>
@@ -1610,12 +1621,10 @@ html[data-type] .tk-ok h3{text-align:center;margin:0 0 6px}
   <div class="nav-in">
     <ul id="nav"></ul>
     <button class="profbtn" id="profbtn" type="button" aria-label="Mi perfil y pedidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></button>
-    <button class="ordbtn" id="ordbtn" type="button" aria-label="Mi pedido" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l1 5H5z"/><path d="M5 8v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/></svg><i class="od" aria-hidden="true"></i></button>
     <button class="cartbtn" id="cartbtn" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-label="Ver pedido">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17h-11v-14h-2"/><path d="M6 5l14 1l-1 7h-13"/></svg>
       <span class="cbadge" id="cbadge" hidden>0</span>
     </button>
-    <div class="ordpop" id="ordpop" hidden><button class="op-x" id="opX" type="button" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="op-t"><i class="od"></i><span id="opSt"></span></div><div class="op-c" id="opCode"></div><button class="op-go" id="opGo" type="button">Ver pedido</button></div>
   </div>
 </nav>
 
@@ -3535,20 +3544,9 @@ function updateEntry(o){
 const activeOrder = () => lsGet(LS_ORDERS, []).find(x => x.st !== "entregado" && Date.now() - new Date(x.at).getTime() < 12 * 3600 * 1000);
 
 function syncOrdNav(a){
-  const b = $("#ordbtn"), pop = $("#ordpop"); if (!b) return;
-  b.hidden = !a;
-  if (!a){ pop.hidden = true; b.setAttribute("aria-expanded","false"); return; }
-  const cls = a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "";
-  b.className = "ordbtn" + cls; pop.className = "ordpop" + cls; pop.hidden = pop.hidden;
-  $("#opSt").textContent = a.st === "entregado" ? "Entregado" : (STAGE_LABEL[a.st] || "Pagado");
-  $("#opCode").textContent = "Pedido #" + a.short_code;
-  $("#opGo").textContent = a.st === "entregado" ? "Opinar" : "Ver pedido";
+  const b = $("#profbtn"); if (!b) return;
+  b.className = "profbtn" + (a ? " ord" + (a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "") : "");
 }
-function setOrdPop(open){ const b = $("#ordbtn"); $("#ordpop").hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); }
-$("#ordbtn").addEventListener("click", e => { e.stopPropagation(); setOrdPop($("#ordpop").hidden); });
-document.addEventListener("click", e => { if (!$("#ordpop").hidden && !e.target.closest("#ordpop")) setOrdPop(false); });
-$("#opX").addEventListener("click", () => setOrdPop(false));
-$("#opGo").addEventListener("click", () => { setOrdPop(false); $("#myOrderPill").click(); });
 function syncPill(){
   const a = activeOrder(), p = $("#myOrderPill"); if (!p) return;
   syncBanner();
@@ -3672,7 +3670,7 @@ const prof = $("#prof");
 function closeProf(){ if (!prof.classList.contains("on")) return; prof.classList.remove("on"); prof.inert = true; if (!drawer.classList.contains("on")) document.body.classList.remove("panel-open"); }
 function openMyOrders(){
   if (drawer.classList.contains("on")) toggle(false, false);
-  hideSuggest(); hideRpn(); pfTab = "datos"; pfEdit = null; pfBdOpen = false; pfOpen = null; drawProf();
+  hideSuggest(); hideRpn(); const ao = activeOrder() || ratableOrder(); pfTab = ao ? "pedidos" : "datos"; pfEdit = null; pfBdOpen = false; pfOpen = ao ? ao.reference : null; drawProf();
   prof.inert = false; prof.classList.add("on"); document.body.classList.add("panel-open");
 }
 function pfSet(k, v){
@@ -3696,7 +3694,7 @@ function drawProf(){
   } else if (!list.length){ h = '<p class="pf-empty">Aún no tienes pedidos pagados en este dispositivo.</p>'; }
   else h = list.map((x, i) => {
     const when = esc(new Date(x.at).toLocaleString("es-CL", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" })), open = pfOpen === x.reference;
-    return `<div class="pf-oc"><button type="button" class="pf-oh" data-pfo="${esc(x.reference)}"><span><b>#${esc(x.short_code)}</b>${i === 0 ? "<i>ÚLTIMO</i>" : ""}<small>${when}</small></span><b>${fmt(x.total)}</b></button>${open ? '<div class="pf-od" id="pfOd"><p class="pf-empty">Cargando…</p></div>' : ""}</div>`;
+    return `<div class="pf-oc"><button type="button" class="pf-oh" data-pfo="${esc(x.reference)}"><span><b>#${esc(x.short_code)}</b>${x.st ? `<i class="pf-st${x.st === "preparacion" ? " prep" : x.st === "listo" ? " ready" : ""}">${esc(STAGE_LABEL[x.st] || "Pagado")}</i>` : ""}<small>${when}</small></span><b>${fmt(x.total)}</b></button>${open ? '<div class="pf-od" id="pfOd"><p class="pf-empty">Cargando…</p></div>' : ""}</div>`;
   }).join("");
   $("#moList").innerHTML = h;
   if (pfEdit){ const el = $("#pfIn"); if (el){ el.focus(); if (pfEdit === "phone"){ el.value = phoneFmt(phoneRest(el.value)); el.addEventListener("input", () => el.value = phoneFmt(phoneRest(el.value))); } } }
@@ -3709,7 +3707,7 @@ async function pfLoadOrder(ref){
     const o = await fetchOrder(x.reference, x.key); if (pfOpen !== ref) return;
     MO = { o, key:x.key }; updateEntry(o);
     const box = $("#pfOd"); if (!box) return;
-    box.innerHTML = o.items.map(i => `<div class="pf-it"><span>${i.quantity}×</span><div><b>${esc(i.name)}</b>${i.detail && i.detail.length ? `<small>${esc(i.detail.join(" · "))}</small>` : ""}</div></div>`).join("") + '<div class="mo-rate" id="moRate"></div>' + (x.cart ? '<button class="pf-again" data-pfagain="' + esc(ref) + '" type="button">Pedir de nuevo</button>' : "");
+    box.innerHTML = o.items.map(i => `<div class="pf-it"><span>${i.quantity}×</span><div><b>${esc(i.name)}</b>${i.detail && i.detail.length ? `<small>${esc(i.detail.join(" · "))}</small>` : ""}</div></div>`).join("") + (x.st !== "entregado" ? '<button class="pf-track" data-pftrack="' + esc(ref) + '" type="button">Ver seguimiento</button>' : "") + '<div class="mo-rate" id="moRate"></div>' + (x.cart ? '<button class="pf-again" data-pfagain="' + esc(ref) + '" type="button">Pedir de nuevo</button>' : "");
     drawMoRate(o);
   } catch(e){ const box = $("#pfOd"); if (box) box.innerHTML = '<p class="pf-empty">No pudimos cargar este pedido</p>'; }
 }
@@ -3728,6 +3726,7 @@ prof.addEventListener("click", e => {
   if (g("#pfBdAdd")){ pfBdOpen = true; return drawProf(); }
   if (g("#pfBdSave")){ const ok = bdayParse($("#pfBd").value); if (!ok){ $("#pfBd").style.borderColor = "#C8102E"; return; } lsSet(LS_BD, { v:ok.replace(/ /g, ""), sent:false }); const l = lsGet(LS_ORDERS, [])[0]; if (l) sendBirth(l.reference, l.key); pfBdOpen = false; return drawProf(); }
   if (g("[data-pfo]")){ const r = g("[data-pfo]").dataset.pfo; pfOpen = pfOpen === r ? null : r; return drawProf(); }
+  if (g("[data-pftrack]")){ const x = lsGet(LS_ORDERS, []).find(y => y.reference === g("[data-pftrack]").dataset.pftrack); closeProf(); if (x) fetchOrder(x.reference, x.key).then(o => openTicket(o, x.key)).catch(() => {}); return; }
   if (g("[data-pfagain]")){ repeatOrder(lsGet(LS_ORDERS, []).find(y => y.reference === g("[data-pfagain]").dataset.pfagain)); }
 });
 document.addEventListener("click", e => {
