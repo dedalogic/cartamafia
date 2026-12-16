@@ -1566,8 +1566,9 @@ function ocard(o){
 const WA_WIN = "mafia_wa", WA_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
 function waOpen(phone, text){
   const p = waNum(phone); if (!p) return;
-  const url = WA_MOBILE ? "https://wa.me/" + p + (text ? "?text=" + encodeURIComponent(text) : "") : "https://web.whatsapp.com/send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : "");
-  try { window.open(url, WA_WIN); } catch(e){}
+  if (WA_MOBILE){ try { window.open("https://wa.me/" + p + (text ? "?text=" + encodeURIComponent(text) : ""), WA_WIN); } catch(e){} return; }
+  /* escritorio: abre la app de WhatsApp ya instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
+  try { location.href = "whatsapp://send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : ""); } catch(e){}
 }
 const rateLink = o => location.origin + "/delivery/?ped=" + encodeURIComponent(o.reference) + "&k=" + encodeURIComponent(o.status_key || "");
 function avisoMsg(o, to){
@@ -1659,6 +1660,7 @@ function onDetailClick(e){
   if (vp){ const k = String(vp.dataset.pf || "").replace(/\D/g, "").slice(-9); if (k){ S.cxSel = k; S.cxTab = "res"; S.cxDet = null; S.loy = null; location.hash = "#/clientes"; } return; }
   const wa = e.target.closest("#wa");
   if (wa){ waOpen(wa.dataset.phone, ""); return; }
+  const un = e.target.closest("#undo"); if (un){ move(un.dataset.to, S.sel); return; }   /* devolver un pedido solo lo mueve: no abre WhatsApp */
   const b = e.target.closest("[data-to]"); if (b) actOrder(S.sel, b.dataset.to);
 }
 async function loadSnow(){ try { S.snow = (await call(API.snow, { action:"get" })).snow; if (route() === "nieve") vSnow(); } catch(e){} }
