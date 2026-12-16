@@ -1093,6 +1093,7 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
 .sndwarn{margin-left:auto;height:34px;padding:0 12px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent);font:700 13px var(--sans)}
 .ofil{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ofil input{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 14px var(--sans)}
+.oc[draggable]{cursor:grab}.oc.drg{opacity:.45}.bcol.dov{outline:2px dashed #b9b2a3;outline-offset:-6px;background:#efece5}
 </style>`);
 
 async function loadClients(){
@@ -1547,6 +1548,17 @@ function vOrders(){
     const a = e.target.closest("[data-act]"); if (a){ e.stopPropagation(); a.disabled = true; actOrder(a.dataset.ref, a.dataset.act); return; }
     const r = e.target.closest("[data-ref]"); if (r){ S.sel = r.dataset.ref; drawOrders(); }
   };
+  /* arrastrar una tarjeta a otra columna: igual que los botones (avisa por WhatsApp al aceptar y al entregar) */
+  { let drag = null; const bd = $("#board");
+    bd.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".oc"); if (!c) return; drag = c.dataset.ref; c.classList.add("drg"); try { e.dataTransfer.setData("text/plain", drag); e.dataTransfer.effectAllowed = "move"; } catch(x){} });
+    bd.addEventListener("dragend", () => { drag = null; bd.querySelectorAll(".drg,.dov").forEach(x => x.classList.remove("drg", "dov")); });
+    bd.addEventListener("dragover", e => { const c = e.target.closest(".bcol"); if (!c || !drag) return; e.preventDefault(); bd.querySelectorAll(".dov").forEach(x => { if (x !== c) x.classList.remove("dov"); }); c.classList.add("dov"); });
+    bd.addEventListener("drop", e => {
+      const c = e.target.closest(".bcol"); if (!c || !drag) return; e.preventDefault();
+      const ref = drag, to = c.dataset.st; drag = null; bd.querySelectorAll(".drg,.dov").forEach(x => x.classList.remove("drg", "dov"));
+      const o = findOrder(ref); if (!o || o.kitchen_status === to) return;
+      if (STATES.indexOf(to) > STATES.indexOf(o.kitchen_status)) actOrder(ref, to); else move(to, ref);   /* hacia atrás no avisa */
+    }); }
   $("#ord").onclick = e => { if (e.target.id === "ord" && S.sel){ S.sel = null; drawOrders(); } };
   $("#dcol").onclick = onDetailClick;
   S.sig = ""; drawOrders();
@@ -1560,7 +1572,7 @@ const agoS = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).g
 const ACT = { nuevo:["preparacion", "Aceptar", "accept"], preparacion:["listo", "Listo", "ready"], listo:["entregado", "Entregar y avisar", "deliver"] };
 function ocard(o){
   const a = ACT[o.kitchen_status], items = o.items.map(i => (i.quantity > 1 ? i.quantity + "× " : "") + esc(i.name)).join(" · ");
-  return `<article class="oc${o.kitchen_status === "nuevo" ? " new" : ""}" data-ref="${esc(o.reference)}"><div class="oc1"><b>#${esc(o.short_code)}<small>${o.kitchen_status === "nuevo" ? agoS(o.paid_at) : hm24(o.paid_at)}</small></b>${tipoChip(o)}</div><p class="oci">${items}</p><div class="oc2"><span>${esc(o.customer.name)}</span><b>${clp(o.paid_total ?? o.total)}</b></div>${avgStars(o) ? `<span class="rt">${stars(avgStars(o))}</span>` : ""}${a ? `<button class="ocb ${a[2]}" type="button" data-act="${a[0]}" data-ref="${esc(o.reference)}">${a[1]}</button>` : ""}</article>`;
+  return `<article class="oc${o.kitchen_status === "nuevo" ? " new" : ""}" draggable="true" data-ref="${esc(o.reference)}"><div class="oc1"><b>#${esc(o.short_code)}<small>${o.kitchen_status === "nuevo" ? agoS(o.paid_at) : hm24(o.paid_at)}</small></b>${tipoChip(o)}</div><p class="oci">${items}</p><div class="oc2"><span>${esc(o.customer.name)}</span><b>${clp(o.paid_total ?? o.total)}</b></div>${avgStars(o) ? `<span class="rt">${stars(avgStars(o))}</span>` : ""}${a ? `<button class="ocb ${a[2]}" type="button" data-act="${a[0]}" data-ref="${esc(o.reference)}">${a[1]}</button>` : ""}</article>`;
 }
 /* WhatsApp: siempre en la misma pestaña (nombre fijo), para no abrir una ventana nueva por cada aviso */
 const WA_WIN = "mafia_wa", WA_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
@@ -1568,9 +1580,9 @@ function waOpen(phone, text){
   const p = waNum(phone); if (!p) return;
   if (WA_MOBILE){ try { window.open("https://wa.me/" + p + (text ? "?text=" + encodeURIComponent(text) : ""), WA_WIN); } catch(e){} return; }
   /* escritorio: abre la app de WhatsApp ya instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
-  try { location.href = "whatsapp://send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : ""); } catch(e){}
+  try { const l = document.createElement("a"); l.href = "whatsapp://send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : ""); l.style.display = "none"; document.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 500); } catch(e){}
 }
-const rateLink = o => location.origin + "/delivery/?ped=" + encodeURIComponent(o.reference) + "&k=" + encodeURIComponent(o.status_key || "");
+const rateLink = o => "https://somosmafia.cl/delivery/?ped=" + encodeURIComponent(o.reference) + "&k=" + encodeURIComponent(o.status_key || "");
 function avisoMsg(o, to){
   const c = o.customer || {}, n = (c.name || "").trim().split(/\s+/)[0], hola = n ? "Hola " + n + ", " : "Hola, ";
   if (to === "preparacion") return hola + "recibimos tu pedido #" + o.short_code + " y lo estamos preparando.";
