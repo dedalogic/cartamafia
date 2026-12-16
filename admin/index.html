@@ -1566,8 +1566,9 @@ function ocard(o){
 const WA_WIN = "mafia_wa", WA_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
 function waOpen(phone, text){
   const p = waNum(phone); if (!p) return;
-  const url = WA_MOBILE ? "https://wa.me/" + p + (text ? "?text=" + encodeURIComponent(text) : "") : "https://web.whatsapp.com/send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : "");
-  try { window.open(url, WA_WIN); } catch(e){}
+  if (WA_MOBILE){ try { window.open("https://wa.me/" + p + (text ? "?text=" + encodeURIComponent(text) : ""), WA_WIN); } catch(e){} return; }
+  /* escritorio: abre la app de WhatsApp ya instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
+  try { location.href = "whatsapp://send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : ""); } catch(e){}
 }
 const rateLink = o => location.origin + "/delivery/?ped=" + encodeURIComponent(o.reference) + "&k=" + encodeURIComponent(o.status_key || "");
 function avisoMsg(o, to){
