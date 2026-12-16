@@ -1103,6 +1103,10 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
 .dcol .d-act .go.ready{background:#14A05A!important}
 .dcol .d-act .go,.dcol .d-act .wabtn{height:56px;border-radius:14px}
 .dcol .d-head{padding-right:52px}
+/* cada botón lleva el color de su columna: Nuevos amarillo, Preparación azul, Listos verde (WhatsApp siempre verde) */
+.ocb.accept,.dcol .d-act .go.accept,.dcol .go.accept{background:#E0A000!important;color:#1a1200!important}
+.ocb.ready,.dcol .d-act .go.ready{background:#2F6FDB!important;color:#fff!important}
+.ocb.deliver{background:#14A05A;color:#fff}
 </style>`);
 
 async function loadClients(){
