@@ -1241,6 +1241,15 @@ html[data-mafia-cards="street-style"] .pd-ph::after{background:linear-gradient(t
 .act-banner b{margin-left:auto;font-size:13px}
 .act-banner[hidden]{display:none}
 .act-banner.gift{align-items:flex-start;background:#141313;border-color:#141313;color:#fff}.act-banner.gift i{background:#F6B400;margin-top:5px}.act-banner.gift span{display:block;line-height:1.35}.act-banner.gift span b{display:block;font-size:15px;margin:0 0 2px}.act-banner.gift em{display:inline-block;margin-top:6px;font-style:normal;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.14);border-radius:8px;padding:3px 9px;font-size:13px}.act-banner.gift u{margin-left:auto;text-decoration:none;font-size:13px;font-weight:700;opacity:.8}
+#bdReq{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(20,19,19,.55)}
+#bdReq[hidden]{display:none!important}
+#bdReq .bx{width:min(380px,100%);display:grid;gap:14px;padding:26px 22px;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
+#bdReq h4{margin:0;font-size:20px;font-weight:800;color:#141313}
+#bdReq p{margin:0;color:#6f6a60;font-size:14px}
+#bdReq input{height:52px;border:1px solid #D6D3CC;border-radius:12px;text-align:center;font-size:18px;letter-spacing:.06em;width:100%}
+#bdReq button.go{height:50px;border:0;border-radius:999px;background:#C8102E;color:#fff;font-weight:800;font-size:16px}
+#bdReq button.go:disabled{opacity:.4}
+#bdReq button.out{border:0;background:none;color:#8a8a8a;font-size:13px;text-decoration:underline}
 #bdayBox[hidden]{display:none!important}
 #bdayBox{display:grid;gap:8px;margin:2px 0 4px;padding:14px;border:1px solid #E7E2D8;border-radius:14px;background:#FAF8F3}
 #bdayBox h4{margin:0;font-size:16px;font-weight:800;color:#141313}
@@ -3710,6 +3719,34 @@ function acctApply(j){
   if (ch){ list.sort((a, b) => new Date(b.at) - new Date(a.at)); lsSet(LS_ORDERS, list.slice(0, 20)); }
   if (j.birth && !(lsGet(LS_BD, null) || {}).v) lsSet(LS_BD, { v:j.birth, sent:true });
   if (j.nombre && !pfMe().name) pfSet("name", j.nombre);
+  try { bdReqCheck(); } catch(x){}
+}
+/* Con cuenta de Google la fecha de nacimiento es obligatoria: se pide hasta que la ingrese */
+function bdReqCheck(){
+  let el = document.getElementById("bdReq");
+  const falta = gSes() && !(lsGet(LS_BD, null) || {}).v;
+  if (!falta){ if (el) el.hidden = true; return; }
+  if (!el){
+    el = document.createElement("div"); el.id = "bdReq";
+    el.innerHTML = '<div class="bx"><h4>Tenemos regalos en tu cumpleaños</h4><p>¿Cuándo naciste?</p><input id="bdReqIn" type="text" inputmode="numeric" autocomplete="bday" placeholder="DD / MM / AAAA" maxlength="14" aria-label="Fecha de nacimiento"><p id="bdReqH">Recuerda usar datos reales y te sorprenderemos ese día.</p><button type="button" class="go" id="bdReqGo" disabled>Guardar</button><button type="button" class="out" id="bdReqOut">Salir de la cuenta</button></div>';
+    document.body.appendChild(el);
+    const inp = el.querySelector("#bdReqIn"), go = el.querySelector("#bdReqGo"), h = el.querySelector("#bdReqH");
+    inp.addEventListener("input", ev => {
+      const dg = inp.value.replace(/\D/g, "").slice(0, 8);
+      let v = [dg.slice(0, 2), dg.slice(2, 4), dg.slice(4)].filter(Boolean).join(" / ");
+      if (ev.inputType !== "deleteContentBackward" && (dg.length === 2 || dg.length === 4)) v += " / ";
+      inp.value = v; const ok = dg.length === 8 ? bdayParse(v) : null;
+      go.disabled = !ok; h.textContent = dg.length === 8 && !ok ? "Revisa la fecha." : "Recuerda usar datos reales y te sorprenderemos ese día.";
+    });
+    go.onclick = () => {
+      const ok = bdayParse(inp.value); if (!ok) return;
+      lsSet(LS_BD, { v:ok.replace(/ /g, ""), sent:false });
+      const l = lsGet(LS_ORDERS, []).find(x => x.key); if (l) sendBirth(l.reference, l.key);
+      el.hidden = true; acctSync(); try { if (prof.classList.contains("on")) drawProf(); } catch(x){}
+    };
+    el.querySelector("#bdReqOut").onclick = () => { lsSet(LS_SES, null); try { google.accounts.id.disableAutoSelect(); } catch(x){} el.hidden = true; try { drawProf(); } catch(x){} };
+  }
+  el.hidden = false;
 }
 async function acctSync(){
   const ses = gSes(); if (!ses) return;
@@ -3735,7 +3772,7 @@ function gsiBoton(){
     const box = $("#gBtn"); if (box) google.accounts.id.renderButton(box, { type:"standard", theme:"outline", size:"large", text:"continue_with", shape:"pill", logo_alignment:"left", locale:"es", width:Math.min(320, box.clientWidth || 320) });
   } catch(x){} });
 }
-if (gSes()) setTimeout(acctSync, 1500);
+if (gSes()){ setTimeout(acctSync, 1500); }
 const prof = $("#prof");
 function closeProf(){ if (!prof.classList.contains("on")) return; prof.classList.remove("on"); prof.inert = true; if (!drawer.classList.contains("on")) document.body.classList.remove("panel-open"); }
 function openMyOrders(){
