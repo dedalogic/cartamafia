@@ -1094,6 +1094,15 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
 .ofil{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ofil input{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 14px var(--sans)}
 .oc[draggable]{cursor:grab}.oc.drg{opacity:.45}.bcol.dov{outline:2px dashed #b9b2a3;outline-offset:-6px;background:#efece5}
+.dcol{position:relative}
+.d-x{position:absolute;top:14px;right:14px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--text);z-index:3;padding:0;margin:0!important}
+.d-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.dcol .d-x{display:grid!important}
+.dcol .d-act .go.deliver,.dcol .d-act button.go.deliver{background:#14A05A!important;display:flex!important;align-items:center;justify-content:center;gap:10px}
+.dcol .d-act .go.deliver .wic{width:20px;height:20px;min-width:20px;fill:none;stroke:#fff;stroke-width:1.8}
+.dcol .d-act .go.ready{background:#14A05A!important}
+.dcol .d-act .go,.dcol .d-act .wabtn{height:56px;border-radius:14px}
+.dcol .d-head{padding-right:52px}
 </style>`);
 
 async function loadClients(){
@@ -1465,7 +1474,7 @@ function drawDash(){
 /* ---------- pedidos (antes /caja/) ---------- */
 const STATES = ["nuevo", "preparacion", "listo", "entregado"];
 const TAB = { nuevo:"Nuevos", preparacion:"Preparación", listo:"Listos", entregado:"Entregados" };
-const NEXT = { nuevo:["preparacion", "Aceptar pedido", "accept"], preparacion:["listo", "Marcar listo", "ready"], listo:["entregado", "Marcar entregado", ""] };
+const NEXT = { nuevo:["preparacion", "Aceptar pedido", "accept"], preparacion:["listo", "Marcar listo", "ready"], listo:["entregado", "Marcar entregado", "deliver"] };
 const hhmm = d => new Date(d).toLocaleTimeString("es-CL", { hour:"2-digit", minute:"2-digit" });
 const ago = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? "ahora" : m < 60 ? "hace " + m + " min" : "hace " + Math.floor(m / 60) + " h"; };
 const waNum = p => { let d = String(p || "").replace(/\D/g, ""); if (d.length === 9 && d[0] === "9") d = "56" + d; return d; };
@@ -1592,6 +1601,7 @@ function avisoMsg(o, to){
   }
   return "";
 }
+const WAIC = '<svg class="wic" viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8.6c.3 2.6 2.4 4.9 5.3 6l1.2-1.1-1.6-1-.8.6c-.9-.4-1.7-1.2-2.1-2.1l.6-.8-1-1.6Z"/></svg>';
 function actOrder(ref, to){
   const o = findOrder(ref); if (!o) return;
   if ((to === "preparacion" || to === "entregado") && o.customer && o.customer.phone) waOpen(o.customer.phone, avisoMsg(o, to));   /* se abre ahora, dentro del toque, para que el navegador lo permita */
@@ -1632,7 +1642,7 @@ function drawDetail(o){
   const canMsg = !!c.phone && o.kitchen_status !== "nuevo";
   const imgOf = n => { const m = S.catalog.find(x => x.img && x.name === n) || S.catalog.find(x => x.img && (n.startsWith(x.name) || x.name.startsWith(n))); return m ? m.img : ""; };
   box.innerHTML = `
-    <button class="d-back" id="dback" type="button">Cerrar</button>
+    <button class="d-x" id="dback" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="d-head"><span class="d-num">#${esc(o.short_code)}</span>${tipoChip(o)}<span class="d-meta">${hhmm(o.paid_at)}</span></div>
     <div class="blk d-items">${o.items.map((i, ix) => { const rv = o.ratings && o.ratings.items && o.ratings.items.find(r => r.i === ix), im = imgOf(i.name); return `<div class="it2">${im ? `<img class="pi" src="${esc(im)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pi ph0'}))">` : `<span class="pi ph0"></span>`}<div class="nm"><b><em class="q">${i.quantity}×</em> ${esc(i.name)}</b>${i.detail && i.detail.length ? `<small>${i.detail.map(esc).join(" · ")}</small>` : ""}${rv ? `<span class="rv">${stars(rv.stars)}${rv.comment ? `<em>“${esc(rv.comment)}”</em>` : ""}</span>` : ""}</div><span class="p">${clp(i.total_amount)}</span></div>`; }).join("")}
       ${del ? `<div class="d-sum"><span>Delivery</span><span>${clp(o.delivery_fee)}</span></div>` : ""}
@@ -1652,8 +1662,8 @@ function drawDetail(o){
       </dl></details>
     <div class="d-act">
       ${o.kitchen_status === "nuevo" ? `<p class="d-hint">Ingrésalo en Fudo y luego acepta</p>` : ""}
-      ${nx ? `<button class="go ${nx[2]}" id="go" type="button" data-to="${nx[0]}">${nx[0] === "entregado" ? "Entregar y avisar" : nx[0] === "preparacion" ? "Aceptar" : nx[1]}</button>` : ""}
-      <div class="sec">${canMsg ? `<button type="button" class="wabtn" id="wa" data-phone="${esc(waNum(c.phone))}"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8.6c.3 2.6 2.4 4.9 5.3 6l1.2-1.1-1.6-1-.8.6c-.9-.4-1.7-1.2-2.1-2.1l.6-.8-1-1.6Z"/></svg>Contactar cliente</button>` : ""}${prev ? `<button type="button" class="undo" id="undo" data-to="${prev}" title="Devolver a ${TAB[prev]}" aria-label="Devolver a ${TAB[prev]}"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>` : ""}</div>
+      ${nx ? `<button class="go ${nx[2]}" id="go" type="button" data-to="${nx[0]}">${nx[0] === "entregado" ? WAIC + "Entregar y avisar" : nx[0] === "preparacion" ? "Aceptar" : nx[1]}</button>` : ""}
+      <div class="sec">${canMsg && o.kitchen_status !== "listo" ? `<button type="button" class="wabtn" id="wa" data-phone="${esc(waNum(c.phone))}"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8.6c.3 2.6 2.4 4.9 5.3 6l1.2-1.1-1.6-1-.8.6c-.9-.4-1.7-1.2-2.1-2.1l.6-.8-1-1.6Z"/></svg>Contactar cliente</button>` : ""}</div>
     </div>`;
 }
 async function move(to, ref){
