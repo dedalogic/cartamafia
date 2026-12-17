@@ -1107,6 +1107,14 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
 .ocb.accept,.dcol .d-act .go.accept,.dcol .go.accept{background:#E0A000!important;color:#1a1200!important}
 .ocb.ready,.dcol .d-act .go.ready{background:#2F6FDB!important;color:#fff!important}
 .ocb.deliver{background:#14A05A;color:#fff}
+/* tarjetas de pedido: caben en su columna y el texto baja de línea en vez de salirse */
+.bcol{grid-template-columns:minmax(0,1fr)}
+.oc{min-width:0;overflow:hidden}
+.oc1{flex-wrap:wrap}.oc1 b{min-width:0}
+.oc2{align-items:flex-start}
+.oc2 span{flex:1 1 0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.oc2 b{flex:none;white-space:nowrap}
+.oci{overflow-wrap:anywhere}
 </style>`);
 
 async function loadClients(){
