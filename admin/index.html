@@ -1682,7 +1682,8 @@ async function move(to, ref){
   const o = findOrder(ref || S.sel); if (!o) return;
   try {
     await call(API.upd, { reference:o.reference, kitchen_status:to });
-    o.kitchen_status = to; if (to !== "nuevo" && !o.accepted_at) o.accepted_at = new Date().toISOString();
+    /* el pedido puede estar en dos listas (pedidos recientes e historial): se actualizan las dos */
+    { const t = new Date().toISOString(); [S.orders, S.hist || []].forEach(L => L.forEach(x => { if (x.reference === o.reference){ x.kitchen_status = to; if (to !== "nuevo" && !x.accepted_at) x.accepted_at = t; } })); }
     S.tab = to; S.today && (S.today.nuevos = pendingN());
     S.sel = null;
     S.sig = ""; drawOrders(); syncAlarm(); drawNav();
