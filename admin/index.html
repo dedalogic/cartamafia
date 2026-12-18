@@ -1093,6 +1093,15 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
 .sndwarn{margin-left:auto;height:34px;padding:0 12px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent);font:700 13px var(--sans)}
 .ofil{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ofil input{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 14px var(--sans)}
+/* avisos por WhatsApp en la tarjeta (mismo diseño que Street Flags) */
+.oc>*{min-width:0}.oci{display:grid;gap:2px}.oci .oli{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oci .mas{color:var(--muted);font-size:13px;font-weight:600}
+.oc2 span{white-space:nowrap}
+.wrow{display:flex;gap:8px;padding-top:10px;margin-top:2px;border-top:1px solid #EFEBE5}
+.wb{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0;min-width:0;height:40px;border-radius:12px;font:700 13px var(--sans);overflow:hidden;white-space:nowrap}.wb svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none}
+.wb.cli{background:#14A05A;color:#fff;border:1.5px solid #14A05A}.wb.cli.done{background:#fff;color:#14A05A}
+.wb.dvl{background:#0B5C4F;color:#fff;border:1.5px solid #0B5C4F}.wb.dvl.done{background:#fff;color:#0B5C4F}.wb.send{flex:0 0 84px}
+.dvin{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid var(--text);border-radius:12px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#fff}.dvin input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;font-weight:600;background:transparent;color:var(--text)}.dvin span{color:#8a857e;font-size:13px}
+.wabtn.dvl{background:#0B5C4F!important}.d-act .sec{flex-wrap:wrap}.d-act .sec .wabtn{flex:1 1 0;white-space:nowrap;min-width:0}.d-act .sec .dvr{flex:0 0 100%;display:flex;gap:10px}.dvr[hidden]{display:none!important}.dvr .dvin{flex:1 1 0;width:0;height:56px;border-radius:14px}.d-act .sec .dvr .wabtn{flex:0 0 110px}
 .oc[draggable]{cursor:grab}.oc.drg{opacity:.45}.bcol.dov{outline:2px dashed #b9b2a3;outline-offset:-6px;background:#efece5}
 .dcol{position:relative}
 .d-x{position:absolute;top:14px;right:14px;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--text);z-index:3;padding:0;margin:0!important}
@@ -1549,7 +1558,7 @@ async function loadOrders(){
     const since = Date.now() - 864e5, day = S.orders.filter(o => new Date(o.paid_at).getTime() >= since);
     S.today = { n:day.length, total:day.reduce((t, x) => t + (x.paid_total ?? x.total ?? 0), 0), nuevos:pendingN() };
     syncAlarm(); drawNav();
-    const v = route(); if (v === "pedidos") drawOrders(); else if (v === "inicio") vHome();
+    const v = route(); if (v === "pedidos"){ if (!(document.activeElement && document.activeElement.id === "dvn")) drawOrders(); } else if (v === "inicio") vHome();
   } catch(e){
     if (e.status === 401){ sessionStorage.removeItem("mafia_caja_pw"); location.reload(); return; }
     toast("Sin conexión, reintentando…");
@@ -1566,6 +1575,10 @@ function vOrders(){
   $("#ofil").onchange = e => { if (e.target.id === "pDate" && e.target.value){ S.pDate = e.target.value; S.sel = null; loadHist(); } };
   $("#otabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b){ S.tab = b.dataset.tab; S.sel = null; drawOrders(); } };
   $("#board").onclick = e => {
+    const dv = e.target.closest("[data-dv]"); if (dv){ e.stopPropagation(); S.dvOpen = dv.dataset.dv; S.dvVal = ""; drawOrders(); const i = $("#dvn"); if (i) i.focus(); return; }
+    const ds = e.target.closest("[data-dvs]"); if (ds){ e.stopPropagation(); const oo = findOrder(ds.dataset.dvs), i = $("#dvn"); if (oo && dvSend(oo, i ? i.value : S.dvVal)){ S.dvOpen = null; S.dvVal = ""; drawOrders(); } else if (i) i.focus(); return; }
+    const cb = e.target.closest("[data-cli]"); if (cb){ e.stopPropagation(); const oo = findOrder(cb.dataset.cli); if (oo && oo.customer && oo.customer.phone){ waOpen(oo.customer.phone, avisoMsg(oo, "preparacion")); lsMark("mafia_cliok", oo.reference); drawOrders(); } return; }
+    if (e.target.closest(".dvin")) return;
     const a = e.target.closest("[data-act]"); if (a){ e.stopPropagation(); a.disabled = true; actOrder(a.dataset.ref, a.dataset.act); return; }
     const r = e.target.closest("[data-ref]"); if (r){ S.sel = r.dataset.ref; drawOrders(); }
   };
@@ -1580,6 +1593,8 @@ function vOrders(){
       const o = findOrder(ref); if (!o || o.kitchen_status === to) return;
       if (STATES.indexOf(to) > STATES.indexOf(o.kitchen_status)) actOrder(ref, to); else move(to, ref);   /* hacia atrás no avisa */
     }); }
+  document.addEventListener("input", e => { if (e.target.id === "dvn"){ e.target.value = e.target.value.replace(/\D/g, ""); S.dvVal = e.target.value; } });
+  document.addEventListener("keydown", e => { if (e.target.id === "dvn"){ if (e.key === "Enter"){ const b = $("[data-dvs]"); if (b) b.click(); } else if (e.key === "Escape"){ S.dvOpen = null; S.dvVal = ""; drawOrders(); } } });
   $("#ord").onclick = e => { if (e.target.id === "ord" && S.sel){ S.sel = null; drawOrders(); } };
   $("#dcol").onclick = onDetailClick;
   S.sig = ""; drawOrders();
@@ -1592,18 +1607,32 @@ const hm24 = d => new Date(d).toLocaleTimeString("es-CL", { hour:"2-digit", minu
 const agoS = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60000)); return m < 1 ? "ahora" : m < 60 ? m + " min" : Math.floor(m / 60) + " h"; };
 const ACT = { nuevo:["preparacion", "Aceptar", "accept"], preparacion:["listo", "Listo", "ready"], listo:["entregado", "Entregar y avisar", "deliver"] };
 function ocard(o){
-  const a = ACT[o.kitchen_status], items = o.items.map(i => (i.quantity > 1 ? i.quantity + "× " : "") + esc(i.name)).join(" · ");
-  return `<article class="oc${o.kitchen_status === "nuevo" ? " new" : ""}" draggable="true" data-ref="${esc(o.reference)}"><div class="oc1"><b>#${esc(o.short_code)}<small>${o.kitchen_status === "nuevo" ? agoS(o.paid_at) : hm24(o.paid_at)}</small></b>${tipoChip(o)}</div><p class="oci">${items}</p><div class="oc2"><span>${esc(o.customer.name)}</span><b>${clp(o.paid_total ?? o.total)}</b></div>${avgStars(o) ? `<span class="rt">${stars(avgStars(o))}</span>` : ""}${a ? `<button class="ocb ${a[2]}" type="button" data-act="${a[0]}" data-ref="${esc(o.reference)}">${a[1]}</button>` : ""}</article>`;
+  const a = ACT[o.kitchen_status], c = o.customer || {}, LN = o.items || [];
+  const items = LN.slice(0, 3).map(i => `<span class="oli" title="${esc(i.name)}">${i.quantity > 1 ? i.quantity + "× " : ""}${esc(i.name)}</span>`).join("") + (LN.length > 3 ? `<span class="oli mas">+${LN.length - 3} más</span>` : "");
+  let wrow = "";
+  if (o.kitchen_status === "preparacion"){
+    const dl = o.delivery_type === "delivery" && o.address;
+    if (dl && S.dvOpen === o.reference) wrow = `<div class="wrow"><label class="dvin"><input id="dvn" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(S.dvVal || "")}" placeholder="Retirar en" aria-label="Minutos para retirar el pedido"><span>min</span></label><button type="button" class="wb dvl send" data-dvs="${esc(o.reference)}">Enviar</button></div>`;
+    else { const bc = c.phone ? `<button type="button" class="wb cli${cliDone(o) ? " done" : ""}" data-cli="${esc(o.reference)}">${WAIC}Cliente</button>` : "", bd = dl ? `<button type="button" class="wb dvl${dvDone(o.reference) ? " done" : ""}" data-dv="${esc(o.reference)}">${WAIC}Delivery</button>` : ""; wrow = bc || bd ? `<div class="wrow">${bc}${bd}</div>` : ""; }
+  }
+  return `<article class="oc${o.kitchen_status === "nuevo" ? " new" : ""}" draggable="true" data-ref="${esc(o.reference)}"><div class="oc1"><b>#${esc(o.short_code)}<small>${o.kitchen_status === "nuevo" ? agoS(o.paid_at) : hm24(o.paid_at)}</small></b>${tipoChip(o)}</div><p class="oci">${items}</p><div class="oc2"><span>${esc(c.name)}</span><b>${clp(o.paid_total ?? o.total)}</b></div>${avgStars(o) ? `<span class="rt">${stars(avgStars(o))}</span>` : ""}${wrow}${a ? `<button class="ocb ${a[2]}" type="button" data-act="${a[0]}" data-ref="${esc(o.reference)}">${a[1]}</button>` : ""}</article>`;
 }
 /* WhatsApp: siempre en la misma pestaña (nombre fijo), para no abrir una ventana nueva por cada aviso */
 const WA_WIN = "mafia_wa", WA_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
-function waOpen(phone, text){
-  const p = waNum(phone); if (!p) return;
+const DELIVERY_TEL = "56993524289";   /* WhatsApp del repartidor (el mismo de Street Flags) */
+function waOpen(phone, text, libre){
+  const p = waNum(phone); if (!p && !libre) return;
   if (WA_MOBILE){ try { window.open("https://wa.me/" + p + (text ? "?text=" + encodeURIComponent(text) : ""), WA_WIN); } catch(e){} return; }
   /* escritorio: abre la app de WhatsApp ya instalada (sin pestañas nuevas); el mensaje queda escrito y se envía con Enter */
-  try { const l = document.createElement("a"); l.href = "whatsapp://send?phone=" + p + (text ? "&text=" + encodeURIComponent(text) : ""); l.style.display = "none"; document.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 500); } catch(e){}
+  try { const l = document.createElement("a"); l.href = "whatsapp://send?" + (p ? "phone=" + p + "&" : "") + (text ? "text=" + encodeURIComponent(text) : ""); l.style.display = "none"; document.body.appendChild(l); l.click(); setTimeout(() => l.remove(), 500); } catch(e){}
 }
 const rateLink = o => "https://somosmafia.cl/delivery/?ped=" + encodeURIComponent(o.reference) + "&k=" + encodeURIComponent(o.status_key || "");
+const telFmt = t => { const d = String(t || "").replace(/\D/g, ""); return d.length >= 11 ? "+" + d.slice(0, 2) + " " + d.slice(2, 3) + " " + d.slice(3, 7) + " " + d.slice(7) : d; };
+function deliveryMsg(o, lugar){ const c = o.customer || {}; return "Tenemos el siguiente pedido:\n\nNombre: " + String(c.name || "").trim() + "\nDirección: *" + String(o.address || "").trim() + (c.unit ? " · " + String(c.unit).trim() : "") + "*\nTeléfono: " + telFmt(c.phone) + "\nRetirar pedido en: " + lugar; }
+const lsSet = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch(e){ return []; } };
+const lsMark = (k, v) => { try { const a = lsSet(k); if (!a.includes(v)){ a.push(v); localStorage.setItem(k, JSON.stringify(a.slice(-300))); } } catch(e){} };
+const dvDone = ref => lsSet("mafia_dvok").includes(ref), cliDone = o => !!o.accepted_at || lsSet("mafia_cliok").includes(o.reference);
+function dvSend(o, v){ v = String(v || "").replace(/\D/g, ""); if (!v){ toast("Escribe los minutos"); return false; } waOpen(DELIVERY_TEL, deliveryMsg(o, v + " min"), true); lsMark("mafia_dvok", o.reference); return true; }
 function avisoMsg(o, to){
   const c = o.customer || {}, n = (c.name || "").trim().split(/\s+/)[0], hola = n ? "Hola " + n + ", " : "Hola, ";
   if (to === "preparacion") return hola + "recibimos tu pedido #" + o.short_code + " y lo estamos preparando.";
@@ -1675,7 +1704,7 @@ function drawDetail(o){
     <div class="d-act">
       ${o.kitchen_status === "nuevo" ? `<p class="d-hint">Ingrésalo en Fudo y luego acepta</p>` : ""}
       ${nx ? `<button class="go ${nx[2]}" id="go" type="button" data-to="${nx[0]}">${nx[0] === "entregado" ? WAIC + "Entregar y avisar" : nx[0] === "preparacion" ? "Aceptar" : nx[1]}</button>` : ""}
-      <div class="sec">${canMsg && o.kitchen_status !== "listo" ? `<button type="button" class="wabtn" id="wa" data-phone="${esc(waNum(c.phone))}"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8.6c.3 2.6 2.4 4.9 5.3 6l1.2-1.1-1.6-1-.8.6c-.9-.4-1.7-1.2-2.1-2.1l.6-.8-1-1.6Z"/></svg>Contactar cliente</button>` : ""}</div>
+      <div class="sec">${canMsg && o.kitchen_status !== "listo" ? `<button type="button" class="wabtn" id="wa" data-phone="${esc(waNum(c.phone))}"><svg viewBox="0 0 24 24"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8.6c.3 2.6 2.4 4.9 5.3 6l1.2-1.1-1.6-1-.8.6c-.9-.4-1.7-1.2-2.1-2.1l.6-.8-1-1.6Z"/></svg>Contactar cliente</button>` : ""}${del && o.address && o.kitchen_status !== "nuevo" ? `<button type="button" class="wabtn dvl" id="dvb">${WAIC}Contactar delivery</button><div class="dvr" id="dvr" hidden><label class="dvin"><input id="dvn" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Retirar pedido en (minutos)" aria-label="Minutos para retirar el pedido"><span>min</span></label><button type="button" class="wabtn dvl" id="dvs">Enviar</button></div>` : ""}</div>
     </div>`;
 }
 async function move(to, ref){
@@ -1693,6 +1722,8 @@ function onDetailClick(e){
   if (e.target.closest("#dback")){ S.sel = null; drawOrders(); return; }
   const vp = e.target.closest("#verPf");
   if (vp){ const k = String(vp.dataset.pf || "").replace(/\D/g, "").slice(-9); if (k){ S.cxSel = k; S.cxTab = "res"; S.cxDet = null; S.loy = null; location.hash = "#/clientes"; } return; }
+  if (e.target.closest("#dvb")){ const r = $("#dvr"); r.hidden = !r.hidden; if (!r.hidden) $("#dvn").focus(); return; }
+  if (e.target.closest("#dvs")){ const oo = findOrder(S.sel); if (oo && !dvSend(oo, $("#dvn").value)) $("#dvn").focus(); return; }
   const wa = e.target.closest("#wa");
   if (wa){ waOpen(wa.dataset.phone, ""); return; }
   const un = e.target.closest("#undo"); if (un){ move(un.dataset.to, S.sel); return; }   /* devolver un pedido solo lo mueve: no abre WhatsApp */
