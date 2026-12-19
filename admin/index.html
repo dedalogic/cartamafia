@@ -1387,7 +1387,6 @@ function cxClientes(){
     <div class="cx-k"><span>Ticket promedio</span><b>${clp(ords ? Math.round(sp / ords) : 0)}</b><i>Por pedido pagado</i></div>
     <div class="cx-k"><span>Cumpleaños</span><b>${bd}</b><i>En los próximos 7 días</i></div></div>
   <div class="cx-sg cx-pl"><button type="button" class="cx-sp ${S.cxSeg ? "" : "on"}" data-s="">Todos<b>${n}</b></button>${Object.entries(CX.seg).map(([k, v]) => `<button type="button" class="cx-sp ${S.cxSeg === k ? "on" : ""}" data-s="${k}" title="${v[3]}"><i style="background:${v[1]}"></i>${v[0]}<b>${cnt[k] || 0}</b></button>`).join("")}</div>
-  ${cxActs()}
   <div class="cx-main ${S.cxSel ? "" : "one"}"><div class="cx-tb"><div class="cx-fl"><input id="cxQ" placeholder="Buscar nombre o teléfono" value="${esc(S.cxQ || "")}">
     <div class="cx-gs" id="cxG">${[["all", "Todos"], ["m", "Hombre"], ["f", "Mujer"]].map(([k, l]) => `<button type="button" data-g="${k}" aria-pressed="${(S.cxG || "all") === k}">${l}</button>`).join("")}</div>
     <button type="button" class="cx-btn l" id="cxBd" style="${S.cxBd ? "background:#141414;color:#fff" : ""}">Cumpleaños</button>${S.cxSeg || S.cxBd || S.cxQ || (S.cxG || "all") !== "all" ? '<button type="button" class="cx-btn r" id="cxAll">Ver todos</button>' : ""}</div>
