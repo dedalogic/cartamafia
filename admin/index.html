@@ -1187,6 +1187,91 @@ if (!document.getElementById("cxcss")) document.head.insertAdjacentHTML("beforee
 .oc .wrow .wb.dvl.send{flex:0 0 58px;font-size:13px}
 .ocb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;font-size:15px;white-space:nowrap}.ocb.deliver{font-size:14px}.ocb .wic{width:17px;height:17px;flex:none;fill:none;stroke:#fff;stroke-width:1.8}
 @media(max-width:480px){.dwl{font-size:13.5px;gap:6px}.dwl svg{width:17px;height:17px}.ddv{flex-direction:column;align-items:stretch;gap:10px}.ddr .stp{flex:1 1 auto;width:auto}.dh b{font-size:34px}}
+
+/* ===== diseño moderno (mismo estilo que Street Flags): tarjetas flotantes, píldoras, efecto cristal, sombras grises suaves ===== */
+html,body{background:#FAF8F5}
+:root{--sh1:0 14px 34px rgba(35,35,35,.09),0 2px 6px rgba(35,35,35,.05);--sh2:0 8px 24px rgba(35,35,35,.08),0 1px 3px rgba(35,35,35,.06)}
+/* menú lateral flotante */
+.drawer{border:0;border-radius:0 32px 32px 0;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:var(--sh1)}
+.nav a,.nav button{min-height:46px;border-radius:99px;font-weight:500;color:#5a554e}
+.nav a:hover,.nav button:hover{background:rgba(20,20,20,.05);color:var(--text)}
+.nav .on{background:#141414;color:#fff;box-shadow:0 6px 14px rgba(35,35,35,.22)}.nav .on:hover{background:#141414;color:#fff}
+.nav .sep{background:#EFEBE5}
+.dhead .mark{font-size:30px}
+@media (min-width:980px){
+  .shell{padding-left:290px}
+  .drawer{top:14px;bottom:14px;left:14px;width:262px;border-radius:32px;padding:20px 14px 16px}
+  .savebar{left:290px}
+}
+/* barra de arriba */
+.top{height:66px;background:rgba(250,248,245,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:0}
+.top h1.disp{font-family:var(--sans);font-weight:800;font-size:22px;letter-spacing:-.01em}
+.top .carta{height:40px;padding:0 18px;border:0;background:#fff;color:var(--text);font-weight:500;box-shadow:0 2px 8px rgba(35,35,35,.1)}
+/* ingreso */
+.login{background:radial-gradient(900px 500px at 15% 0%,#FFE9B8,transparent 60%),radial-gradient(800px 500px at 100% 100%,#FAD2D8,transparent 60%),#FAF8F5}
+.login form{background:#fff;border-radius:32px;padding:34px 28px;box-shadow:var(--sh1)}
+.login input{border:0;background:#F5F3EF;border-radius:99px;padding:0 22px}.login input:focus{outline:0;background:#fff;box-shadow:0 0 0 2px var(--text)}
+.btn{border-radius:99px;font-weight:500;box-shadow:0 6px 14px rgba(35,35,35,.16)}
+/* inicio */
+.hello h2.disp{font-family:var(--sans);font-weight:800;font-size:30px;letter-spacing:-.02em}
+.stats{border:0;gap:14px;margin-bottom:18px}
+.stat,.stat:first-child{border:0;border-radius:28px;padding:18px 22px;background:#fff;box-shadow:var(--sh1)}
+.stat:nth-child(1){background:linear-gradient(145deg,#E0243F,#A30C24);color:#fff}
+.stat:nth-child(2){background:linear-gradient(145deg,#3a3a3a,#171717);color:#fff}
+.stat b{font-family:var(--sans);font-weight:800;font-size:28px;letter-spacing:-.01em;color:inherit!important}
+.stat span{color:inherit;opacity:.85}
+.grid{gap:16px}
+.card{border:0;border-radius:28px;box-shadow:var(--sh1);transition:transform .15s,box-shadow .15s}
+.card:hover{background:#fff;transform:translateY(-2px);box-shadow:0 18px 38px rgba(35,35,35,.13),0 2px 6px rgba(35,35,35,.06)}
+/* pedidos */
+.obar{padding:10px 12px 10px 22px;border-radius:99px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sh2);min-height:54px}
+.sndwarn{height:38px;padding:0 18px;border:0;background:#fff;color:var(--accent);font-weight:500;box-shadow:0 2px 8px rgba(35,35,35,.12)}
+.ofil .rs-tabs{background:rgba(255,255,255,.82);border-radius:99px;padding:5px;box-shadow:var(--sh2)}
+.ofil .rs-tabs button{height:38px;padding:0 18px;border-radius:99px;font-weight:500}
+.ofil .rs-tabs button[aria-pressed=true]{background:#141414;color:#fff;box-shadow:0 4px 10px rgba(35,35,35,.25)}
+.otab{border:0;background:#fff;box-shadow:0 2px 8px rgba(35,35,35,.08)}
+.otab[aria-pressed=true]{background:#141414;color:#fff;box-shadow:0 4px 10px rgba(35,35,35,.25)}.otab[aria-pressed=true]:after{display:none}.otab[aria-pressed=true] b{color:#fff}
+.bcol[data-st=nuevo]{--cc:#E0A000}.bcol[data-st=preparacion]{--cc:#2F6FDB}.bcol[data-st=listo]{--cc:#14A05A}.bcol[data-st=entregado]{--cc:#8B8780}
+@media (min-width:900px){
+  .bcol{padding:16px 14px 18px;border-radius:28px;background:color-mix(in srgb,var(--cc) 9%,#fff);box-shadow:var(--sh1)}
+  .bcol h3{padding:2px 8px 4px}
+}
+.bcol.dov{outline:0;background:#fff;box-shadow:inset 0 0 0 2px var(--cc)}
+.oc,.oc.new{border-radius:22px;box-shadow:0 10px 24px rgba(35,35,35,.08),0 1px 3px rgba(35,35,35,.06)}
+.oc:hover{box-shadow:0 16px 32px rgba(35,35,35,.13),0 2px 6px rgba(35,35,35,.06)}
+.tpc.dlv{background:#DDF3FA;color:#05708F}.tpc.rtr{background:#FFE4F1;color:#B0155F}
+.nit{align-items:center}
+.ocb{min-height:48px;border-radius:99px;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.ocb.accept,.dcol .d-act .go.accept,.dcol .go.accept{color:#fff!important}
+.dcol .d-act .go,.dcol .d-act .wabtn{border-radius:99px;font-weight:500}
+.oc .wrow .wl,.dwl,.oc .wrow .wb.dvl.send,.ddr .wb.dvl.send{font-weight:500}
+.ord.has-sel .dcol{border-radius:28px;box-shadow:0 24px 70px rgba(35,35,35,.25)}
+/* resto de pantallas: tarjetas sin borde, con sombra; píldoras; campos suaves */
+.rec,.ord-c,.tile,.blk,.sch-card,.rs-card,.rs-k,.cl,.bd,.big,.mp-map,.mp-top{border-color:transparent;border-radius:24px;box-shadow:var(--sh2)}
+.tile{box-shadow:var(--sh2)}
+.chip,.pill,.call{border-color:transparent;box-shadow:0 2px 8px rgba(35,35,35,.08)}
+.chip[aria-pressed=true]{box-shadow:0 4px 10px rgba(35,35,35,.25)}
+.search input,.lnote input,.lf input,.lf textarea,.cf input,.sch-in{border-color:transparent;border-radius:99px;box-shadow:0 2px 8px rgba(35,35,35,.08)}
+.lf textarea,.wbox textarea{border-radius:18px}
+.rs-tabs{background:rgba(255,255,255,.82);border-radius:99px;box-shadow:var(--sh2)}.rs-tabs button{border-radius:99px;font-weight:500}
+.drawer{overflow-y:auto;scrollbar-width:none}.drawer::-webkit-scrollbar{display:none}
+@media (min-width:980px){.nav a,.nav button{min-height:42px}.top{padding-left:32px;padding-right:32px}}
+
+/* pago online, nieve, sin terminar, pestañas */
+.big{border:0;border-radius:28px;padding:24px 26px;color:#fff;background:linear-gradient(145deg,#3a3a3a,#171717);box-shadow:var(--sh1)}
+.big.on{background:linear-gradient(145deg,#E0243F,#A30C24)}
+.big h3{font-family:var(--sans);font-weight:800;font-size:22px;letter-spacing:-.01em}
+.big p{color:#fff;opacity:.85;font-weight:500}
+.note{border-radius:20px;background:#fff;box-shadow:var(--sh2)}
+.tabs{display:inline-flex;gap:4px;padding:5px;border:0;border-radius:99px;background:rgba(255,255,255,.82);box-shadow:var(--sh2);margin-bottom:16px}
+.tabs button{height:38px;padding:0 18px;border-radius:99px;font-weight:500}
+.tabs button[aria-pressed=true]{background:#141414;color:#fff;box-shadow:0 4px 10px rgba(35,35,35,.25)}.tabs button[aria-pressed=true]:after{display:none}
+.ul{display:grid;gap:12px}
+.ui{padding:18px 20px;border:0;border-radius:24px;background:#fff;box-shadow:var(--sh2)}
+.uact button,.uact .call,.chk{border:0;border-radius:99px;font-weight:500;box-shadow:0 2px 8px rgba(35,35,35,.12)}
+.stats{background:none;overflow:visible}
+@media (min-width:980px){main{margin:0 auto 0 0;max-width:1180px}main.wide{max-width:none}}
+@media (max-width:979px){.drawer{border-radius:0 32px 32px 0}}
 </style>`);
 
 async function loadClients(){
@@ -1422,11 +1507,11 @@ const money = n => clp(Math.round(n));
 const delta = (a, b) => { if (!b) return '<em class="rs-m">sin datos previos</em>'; const p = Math.round((a - b) * 100 / b); return `<em class="${p >= 0 ? "rs-up" : "rs-dn"}">${p >= 0 ? "+" : "−"}${Math.abs(p)}% vs anterior</em>`; };
 function rsBars(data, { h = 190, avg = 0, fmt, best = true, W = 1000 } = {}){
   const m = { l:58, b:30, t:16 }, mx = Math.max(1, ...data.map(d => d[1])), st = nice(mx), max = Math.ceil(mx / st) * st || st, n = data.length, bw = (W - m.l) / n;
-  let s = `<svg viewBox="0 0 ${W} ${h + m.b + m.t}" width="100%" role="img">`;
-  for (let i = 0; i <= 4; i++){ const y = m.t + h - h * i / 4; s += `<line x1="${m.l}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe7de"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6f6a5f">${fmt(max * i / 4)}</text>`; }
+  let s = `<svg viewBox="0 0 ${W} ${h + m.b + m.t}" width="100%" role="img"><defs><linearGradient id="rsgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4560"/><stop offset="1" stop-color="#B80E2A"/></linearGradient><linearGradient id="rsgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34C77B"/><stop offset="1" stop-color="#14803f"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++){ const y = m.t + h - h * i / 4; s += `<line x1="${m.l}" x2="${W}" y1="${y}" y2="${y}" stroke="#ebe7de" stroke-dasharray="2 5"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6f6a5f">${fmt(max * i / 4)}</text>`; }
   const every = n > 16 ? Math.ceil(n / 12) : 1;
   data.forEach((d, i) => { const bh = h * d[1] / max, x = m.l + i * bw + bw * .18, y = m.t + h - bh, w = bw * .64;
-    s += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(bh, d[1] ? 2 : 0)}" rx="${Math.min(6, w / 3)}" fill="${best && d[1] === mx && mx ? RS.ok : RS.red}"><title>${esc(d[0])}: ${fmt(d[1])}</title></rect>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(bh, d[1] ? 2 : 0)}" rx="${Math.min(6, w / 3)}" fill="${best && d[1] === mx && mx ? "url(#rsgg)" : "url(#rsgr)"}"><title>${esc(d[0])}: ${fmt(d[1])}</title></rect>`;
     if (d[1] && n <= 16) s += `<text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111">${fmt(d[1])}</text>`;
     if (i % every === 0) s += `<text x="${x + w / 2}" y="${h + m.t + 19}" text-anchor="middle" font-size="12" fill="#6f6a5f">${esc(d[0])}</text>`; });
   if (avg){ const y = m.t + h - h * avg / max; s += `<line x1="${m.l}" x2="${W}" y1="${y}" y2="${y}" stroke="#111" stroke-dasharray="5 5"/>`; }
@@ -1679,7 +1764,7 @@ const initials = n => String(n || "").trim().split(/\s+/).slice(0, 2).map(x => x
 S.exp = S.exp || {};
 function ocard(o){
   const a = ACT[o.kitchen_status], c = o.customer || {}, LN = o.items || [], open = !!S.exp[o.reference];
-  const row = i => `<div class="nit">${phImg(i.name, "nth")}<div class="nb"><span class="nn" title="${esc(i.name)}">${(i.quantity || 1) + "×&nbsp;"}${esc(i.name)}</span><em>${clp(i.total_amount)}</em></div></div>`;
+  const row = i => `<div class="nit">${phImg(i.name, "nth")}<div class="nb"><span class="nn" title="${esc(i.name)}">${(i.quantity || 1) + "×&nbsp;"}${esc(i.name)}</span></div></div>`;
   let items = LN.length ? row(LN[0]) : "";
   if (LN.length > 1){
     const rest = LN.slice(1);
@@ -1692,7 +1777,7 @@ function ocard(o){
     if (dl && S.dvOpen === o.reference) wrow = `<div class="wrow dvrow"><div class="stp"><button type="button" data-dvstep="-5" aria-label="Menos minutos">&minus;</button><label class="dvin"><input id="dvn" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(S.dvVal || "15")}" aria-label="Minutos para retirar el pedido"><span>min</span></label><button type="button" data-dvstep="5" aria-label="Más minutos">+</button></div><button type="button" class="wb dvl send" data-dvs="${esc(o.reference)}">Enviar</button></div>`;
     else { const bc = c.phone ? `<button type="button" class="wl cli${cliDone(o) ? " done" : ""}" data-cli="${esc(o.reference)}">${WAIC}Cliente</button>` : "", bd = dl ? `<button type="button" class="wl dvl${dvDone(o.reference) ? " done" : ""}" data-dv="${esc(o.reference)}">${WAIC}Delivery</button>` : ""; wrow = bc || bd ? `<div class="wrow">${bc}${bd}</div>` : ""; }
   }
-  return `<article class="oc${o.kitchen_status === "nuevo" ? " new" : ""}" draggable="true" data-ref="${esc(o.reference)}"><div class="nh"><b>#${esc(o.short_code)}</b>${o.delivery_type === "delivery" ? '<span class="tpc">Delivery</span>' : '<span class="tpc">Retiro</span>'}</div><div class="ns"><i class="sd ${esc(o.kitchen_status)}"></i>${esc(ST_LBL[o.kitchen_status] || "")}<small>${o.kitchen_status === "nuevo" ? agoS(o.paid_at) : hm24(o.paid_at)}</small></div><div class="nlist">${items}</div><div class="ncu"><b>${esc(c.name)}</b><span>${clp(o.paid_total ?? o.total)}</span></div>${avgStars(o) ? `<span class="rt">${stars(avgStars(o))}</span>` : ""}${wrow}${a ? `<button class="ocb ${a[2]}" type="button" data-act="${a[0]}" data-ref="${esc(o.reference)}">${a[2] === "deliver" ? WAIC : ""}<span>${a[1]}</span></button>` : ""}</article>`;
+  return `<article class="oc${o.kitchen_status === "nuevo" ? " new" : ""}" draggable="true" data-ref="${esc(o.reference)}"><div class="nh"><b>#${esc(o.short_code)}</b>${o.delivery_type === "delivery" ? '<span class="tpc dlv">Delivery</span>' : '<span class="tpc rtr">Retiro</span>'}</div><div class="ns"><i class="sd ${esc(o.kitchen_status)}"></i>${esc(ST_LBL[o.kitchen_status] || "")}<small>${o.kitchen_status === "nuevo" ? agoS(o.paid_at) : hm24(o.paid_at)}</small></div><div class="nlist">${items}</div><div class="ncu"><b>${esc(c.name)}</b><span>${clp(o.paid_total ?? o.total)}</span></div>${avgStars(o) ? `<span class="rt">${stars(avgStars(o))}</span>` : ""}${wrow}${a ? `<button class="ocb ${a[2]}" type="button" data-act="${a[0]}" data-ref="${esc(o.reference)}"><span>${a[1]}</span></button>` : ""}</article>`;
 }
 /* WhatsApp: siempre en la misma pestaña (nombre fijo), para no abrir una ventana nueva por cada aviso */
 const WA_WIN = "mafia_wa", WA_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
@@ -1764,7 +1849,7 @@ function drawDetail(o){
   const dbtn = del && o.address && o.kitchen_status !== "nuevo" ? `<button type="button" class="dwl dvl" id="dvb">${WAIC}Contactar delivery</button>` : "";
   box.innerHTML = `
     <button class="d-x" id="dback" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="dh"><b>#${esc(o.short_code)}</b>${del ? '<span class="tpc">Delivery</span>' : '<span class="tpc">Retiro</span>'}</div>
+    <div class="dh"><b>#${esc(o.short_code)}</b>${del ? '<span class="tpc dlv">Delivery</span>' : '<span class="tpc rtr">Retiro</span>'}</div>
     <div class="dm">${CLK}<span>${hm24(o.paid_at)}</span><i></i><span class="ds"><i class="sd ${esc(o.kitchen_status)}"></i>${esc(ST_LBL[o.kitchen_status] || "")}</span></div>
     <div class="dsec">${rows}
       ${del ? `<div class="dr"><span>Delivery</span><span>${clp(o.delivery_fee)}</span></div>` : ""}
@@ -1785,7 +1870,7 @@ function drawDetail(o){
       </dl></details>
     <div class="d-act">
       ${o.kitchen_status === "nuevo" ? `<p class="d-hint">Ingrésalo en Fudo y luego acepta</p>` : ""}
-      ${nx ? `<button class="go ${nx[2]}" id="go" type="button" data-to="${nx[0]}">${nx[0] === "entregado" ? WAIC + "Entregar y avisar" : nx[0] === "preparacion" ? "Aceptar" : nx[1]}</button>` : ""}
+      ${nx ? `<button class="go ${nx[2]}" id="go" type="button" data-to="${nx[0]}">${nx[0] === "entregado" ? "Entregar y avisar" : nx[0] === "preparacion" ? "Aceptar" : nx[1]}</button>` : ""}
     </div>`;
 }
 async function move(to, ref){
