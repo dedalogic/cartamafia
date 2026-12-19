@@ -551,8 +551,6 @@ function tile(href, title, sub, img, extra = "", attrs = ""){
 function vHome(){
   const t = S.today, off = S.catalog.filter(x => S.dp.has(x.id)).length, p = S.pay, A = isAdmin(), n = t ? t.nuevos : 0;
   $("#view").innerHTML = `
-    <div class="hello"><h2 class="disp">Hola</h2><p>${new Date().toLocaleDateString("es-CL", { weekday:"long", day:"numeric", month:"long" })}</p></div>
-    <a class="stats one${n ? " hot" : ""}" href="#/pedidos"><b>${t ? n : "–"}</b><span>${n === 1 ? "Pedido por aceptar" : "Pedidos por aceptar"}</span></a>
     <div class="grid">
       ${tile("#/pedidos", "Pedidos", n ? n + (n === 1 ? " pedido por aceptar" : " pedidos por aceptar") : "Sin pedidos por aceptar", pic("combo-mafioso", 0), n ? `<span class="tag">${n}</span>` : "")}
       ${tile("#/productos", "Carta online", off ? off + (off === 1 ? " agotado" : " agotados") : "Todo disponible", pic("pepperoni", 1))}
@@ -1279,6 +1277,16 @@ main{max-width:none;padding:6px 24px 110px 4px}
 .stats.one.hot{background:linear-gradient(145deg,#E0243F,#A30C24);color:#fff}
 .stats.one b{font-family:var(--sans);font-weight:800;font-size:64px;line-height:1;letter-spacing:-.02em;color:inherit!important}
 .stats.one span{margin:0;font-size:22px;font-weight:500;opacity:.95;color:inherit}
+
+/* inicio como Street: solo tarjetas; pedidos nuevos parpadean */
+.hello,.stats{display:none!important}
+@keyframes pblink{0%,100%{outline-color:rgba(246,180,0,0)}50%{outline-color:#f6b400}}
+@keyframes bblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.18)}}
+.grid a.card:has(.tag){outline:4px solid transparent;outline-offset:-4px;animation:pblink 1.2s ease-in-out infinite}
+.grid a.card .tag{animation:bblink 1.2s ease-in-out infinite}
+.bcol[data-st="nuevo"] .oc{outline:3px solid transparent;outline-offset:-3px;animation:pblink 1.2s ease-in-out infinite}
+.nav .badge{animation:bblink 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.grid a.card:has(.tag),.grid a.card .tag,.bcol[data-st="nuevo"] .oc{animation:none}}
 .stats{background:none;overflow:visible}
 @media (min-width:980px){main{margin:0 auto 0 0;max-width:1180px}main.wide{max-width:none}}
 @media (max-width:979px){.drawer{border-radius:0 32px 32px 0}}
