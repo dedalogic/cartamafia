@@ -1701,7 +1701,7 @@ function syncAlarm(){
 }
 function syncAlert(){
   const n = pendingN(), el = $("#alertbar");
-  el.hidden = !n || route() === "pedidos";
+  el.hidden = !n || route() === "pedidos" || route() === "inicio";
   el.innerHTML = '<span class="dot"></span>' + (n === 1 ? "1 pedido por aceptar" : n + " pedidos por aceptar") + ' <span style="margin-left:auto;font-weight:800">Ver</span>';
 }
 $("#alertbar").onclick = () => { S.tab = "nuevo"; S.sel = null; location.hash = "#/pedidos"; };
