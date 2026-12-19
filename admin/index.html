@@ -1341,6 +1341,12 @@ main{max-width:none;padding:6px 24px 110px 4px}
 .sch-add{border-radius:24px}
 .sch-sw:not(.off){background:#14A05A}
 .sch-h2{font-size:22px;font-weight:800}
+
+.cx-sg.cx-pl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cx-sp{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 8px 0 16px;border:0;border-radius:99px;background:#fff;box-shadow:var(--sh2);font:500 14px Inter,sans-serif;color:#141414;cursor:pointer}
+.cx-sp i{width:9px;height:9px;border-radius:50%}
+.cx-sp b{min-width:28px;height:28px;border-radius:99px;display:grid;place-items:center;background:#F3F0EA;font:700 13px Inter,sans-serif}
+.cx-sp.on{background:#141414;color:#fff}.cx-sp.on b{background:#fff;color:#141414}
 .stats{background:none;overflow:visible}
 @media (min-width:980px){main{margin:0 auto 0 0;max-width:1180px}main.wide{max-width:none}}
 @media (max-width:979px){.drawer{border-radius:0 32px 32px 0}}
@@ -1380,9 +1386,7 @@ function cxClientes(){
     <div class="cx-k"><span>Recompra</span><b>${rec}%</b><i>Con 2 o más pedidos</i></div>
     <div class="cx-k"><span>Ticket promedio</span><b>${clp(ords ? Math.round(sp / ords) : 0)}</b><i>Por pedido pagado</i></div>
     <div class="cx-k"><span>Cumpleaños</span><b>${bd}</b><i>En los próximos 7 días</i></div></div>
-  <div class="cx-card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>Segmentos</h3><span style="font:13px Inter,sans-serif;color:#6b6b6b">${sp ? "Estrella aporta " + Math.round(star * 100 / sp) + "% de las ventas" : ""}</span></div>
-    <div class="cx-bar">${Object.keys(CX.seg).map(k => `<div style="flex:${cnt[k] || 0};background:${CX.seg[k][1]}"></div>`).join("")}</div>
-    <div class="cx-sg">${Object.entries(CX.seg).map(([k, v]) => `<button type="button" class="cx-sc ${S.cxSeg === k ? "on" : ""}" data-s="${k}" style="border-color:${v[1]};background:${v[2]}"><b>${cnt[k] || 0}</b><span>${v[0]}</span><em>${v[3]}</em></button>`).join("")}</div></div>
+  <div class="cx-sg cx-pl"><button type="button" class="cx-sp ${S.cxSeg ? "" : "on"}" data-s="">Todos<b>${n}</b></button>${Object.entries(CX.seg).map(([k, v]) => `<button type="button" class="cx-sp ${S.cxSeg === k ? "on" : ""}" data-s="${k}" title="${v[3]}"><i style="background:${v[1]}"></i>${v[0]}<b>${cnt[k] || 0}</b></button>`).join("")}</div>
   ${cxActs()}
   <div class="cx-main ${S.cxSel ? "" : "one"}"><div class="cx-tb"><div class="cx-fl"><input id="cxQ" placeholder="Buscar nombre o teléfono" value="${esc(S.cxQ || "")}">
     <div class="cx-gs" id="cxG">${[["all", "Todos"], ["m", "Hombre"], ["f", "Mujer"]].map(([k, l]) => `<button type="button" data-g="${k}" aria-pressed="${(S.cxG || "all") === k}">${l}</button>`).join("")}</div>
