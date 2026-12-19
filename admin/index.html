@@ -1269,6 +1269,15 @@ html,body{background:#FAF8F5}
 .ul{display:grid;gap:12px}
 .ui{padding:18px 20px;border:0;border-radius:24px;background:#fff;box-shadow:var(--sh2)}
 .uact button,.uact .call,.chk{border:0;border-radius:99px;font-weight:500;box-shadow:0 2px 8px rgba(35,35,35,.12)}
+
+/* alineado con Street */
+.obar{min-height:64px;padding:10px 14px 10px 22px;gap:12px}
+.ord{gap:10px!important}
+@media (min-width:980px){
+main{max-width:none;padding:6px 24px 110px 4px}
+.top{padding-left:8px;padding-right:24px}
+.board{margin-top:6px}
+}
 .stats{background:none;overflow:visible}
 @media (min-width:980px){main{margin:0 auto 0 0;max-width:1180px}main.wide{max-width:none}}
 @media (max-width:979px){.drawer{border-radius:0 32px 32px 0}}
@@ -1715,7 +1724,7 @@ async function loadOrders(){
 
 function stepMin(inp, d){ if (!inp) return; const v = Math.min(120, Math.max(5, (parseInt(inp.value, 10) || 15) + d)); inp.value = v; if (inp.id === "dvn") S.dvVal = String(v); }
 function vOrders(){
-  $("#view").innerHTML = `<div class="ord" id="ord"><div class="obar"><i></i><span>Pedidos web hasta las 23:30</span><button type="button" class="sndwarn" id="sndwarn" hidden>Activar sonido</button></div><div class="ofil" id="ofil"></div><div class="otabs" id="otabs"></div><div class="board" id="board"></div><section class="dcol" id="dcol"></section></div>`;
+  $("#view").innerHTML = `<div class="ord" id="ord"><div class="obar"><i></i><div style="flex:1;min-width:0"><b>Recibiendo pedidos</b><span>Cierra a las 23:30</span></div><button type="button" class="sndwarn" id="sndwarn" hidden>Activar sonido</button></div><div class="ofil" id="ofil"></div><div class="otabs" id="otabs"></div><div class="board" id="board"></div><section class="dcol" id="dcol"></section></div>`;
   $("#ofil").onclick = e => {
     const b = e.target.closest("[data-pf]"); if (!b) return;
     S.pf = b.dataset.pf; S.sel = null; if (S.pf === "fecha" && !S.pDate) S.pDate = ymd(new Date());
