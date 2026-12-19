@@ -552,11 +552,7 @@ function vHome(){
   const t = S.today, off = S.catalog.filter(x => S.dp.has(x.id)).length, p = S.pay, A = isAdmin(), n = t ? t.nuevos : 0;
   $("#view").innerHTML = `
     <div class="hello"><h2 class="disp">Hola</h2><p>${new Date().toLocaleDateString("es-CL", { weekday:"long", day:"numeric", month:"long" })}</p></div>
-    <div class="stats">
-      <div class="stat ${n ? "hot" : ""}"><b>${t ? n : "–"}</b><span>Por aceptar</span></div>
-      <div class="stat"><b>${t ? t.n : "–"}</b><span>Pedidos<br>últimas 24 h</span></div>
-      ${A ? `<div class="stat"><b>${t ? clp(t.total) : "–"}</b><span>Vendido<br>últimas 24 h</span></div>` : `<div class="stat"><b>${off}</b><span>Productos<br>agotados</span></div>`}
-    </div>
+    <a class="stats one${n ? " hot" : ""}" href="#/pedidos"><b>${t ? n : "–"}</b><span>${n === 1 ? "Pedido por aceptar" : "Pedidos por aceptar"}</span></a>
     <div class="grid">
       ${tile("#/pedidos", "Pedidos", n ? n + (n === 1 ? " pedido por aceptar" : " pedidos por aceptar") : "Sin pedidos por aceptar", pic("combo-mafioso", 0), n ? `<span class="tag">${n}</span>` : "")}
       ${tile("#/productos", "Carta online", off ? off + (off === 1 ? " agotado" : " agotados") : "Todo disponible", pic("pepperoni", 1))}
@@ -1278,6 +1274,11 @@ main{max-width:none;padding:6px 24px 110px 4px}
 .top{padding-left:8px;padding-right:24px}
 .board{margin-top:6px}
 }
+
+.stats.one{display:flex;align-items:center;gap:22px;padding:30px 36px;border-radius:32px;text-decoration:none;background:#fff;color:var(--text);box-shadow:var(--sh1)}
+.stats.one.hot{background:linear-gradient(145deg,#E0243F,#A30C24);color:#fff}
+.stats.one b{font-family:var(--sans);font-weight:800;font-size:64px;line-height:1;letter-spacing:-.02em;color:inherit!important}
+.stats.one span{margin:0;font-size:22px;font-weight:500;opacity:.95;color:inherit}
 .stats{background:none;overflow:visible}
 @media (min-width:980px){main{margin:0 auto 0 0;max-width:1180px}main.wide{max-width:none}}
 @media (max-width:979px){.drawer{border-radius:0 32px 32px 0}}
