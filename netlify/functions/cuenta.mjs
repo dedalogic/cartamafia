@@ -70,7 +70,7 @@ export async function handle(req, cuentas, env, deps = {}){
   const pedidos = [];
   for (const p of acc.pedidos.slice(0, 20)){
     const o = await getOrder(p.reference);
-    if (o && o.status === "paid") pedidos.push({ reference:o.reference, key:p.key, short_code:o.short_code || shortCode(0), at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo" });
+    if (o && o.status === "paid") pedidos.push({ reference:o.reference, key:p.key, short_code:o.short_code || shortCode(0), at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo", dt:o.delivery_type || "" });
   }
   const res = { ok:true, nombre:acc.name || "", email:acc.email || "", birth:acc.birth || "", pedidos };
   if (b.op === "login") res.token = firmar({ sub, exp:now + SESION_MS }, key);

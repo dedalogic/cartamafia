@@ -2832,13 +2832,14 @@ async function finishPaid(t0){
 
 /* ---------- Comprobante y seguimiento del pedido ---------- */
 const STAGES = ["Pagado", "Preparando", "Listo", "Entregado"];
+const stagesFor = del => del ? ["Pagado", "Preparando", "Listo", "En camino"] : STAGES;
 const STAGE_OF = { nuevo:0, preparacion:1, listo:2, entregado:3 };
 function stageText(o){
   const del = o.delivery_type === "delivery", s = o.kitchen_status;
   if (!o.paid) return ["Esperando la confirmación del pago", "Mercado Pago aún no confirma tu pago. No vuelvas a pagar."];
   if (s === "preparacion") return ["Estamos preparando tu pedido", "Ya está en cocina."];
   if (s === "listo") return del ? ["Tu pedido está listo", "Está listo para salir a reparto."] : ["Tu pedido está listo", "Ya puedes retirarlo en el local."];
-  if (s === "entregado") return ["Pedido entregado", "¡Buen provecho!"];
+  if (s === "entregado") return del ? ["Tu pedido va en camino", "Tu pedido salió a reparto."] : ["Pedido entregado", "¡Buen provecho!"];
   return ["Recibimos tu pedido", "La cocina lo confirmará en unos minutos."];
 }
 const RATE = { ref:null, stars:{}, comments:{}, dirty:false, sent:false, busy:false };
@@ -2885,7 +2886,7 @@ function renderTicket(o){
         <span class="tk-code">#${esc(o.short_code)}</span>
         ${eta ? `<span class="tk-eta">Listo en unos ${eta} min</span>` : ""}
       </div>
-      ${st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${STAGES.map((n, i) => `<li class="${i < st || (i === st && st === 3) ? "done" : i === st ? "cur" : ""}"${i === st ? ' aria-current="step"' : ""}><span class="dot">${i < st || (i === st && st === 3) ? "✓" : ""}</span>${esc(n)}</li>`).join("")}</ol>` : ""}
+      ${st >= 0 ? `<ol class="tk-track" aria-label="Estado del pedido">${stagesFor(delivery).map((n, i) => `<li class="${i < st || (i === st && st === 3 && !delivery) ? "done" : i === st ? "cur" : ""}"${i === st ? ' aria-current="step"' : ""}><span class="dot">${i < st || (i === st && st === 3 && !delivery) ? "✓" : ""}</span>${esc(n)}</li>`).join("")}</ol>` : ""}
       ${rateHtml(o, st)}
       ${loyHtml(o)}
       <details class="tk-det"${st === 3 ? " open" : ""}><summary>Ver detalle</summary>
@@ -2973,15 +2974,16 @@ window.addEventListener("pageshow", e => {
 
 /* ---------- Mis pedidos (en este dispositivo) y botón "Mi pedido" ---------- */
 const STAGE_LABEL = { nuevo:"Pagado", preparacion:"Preparando", listo:"Listo", entregado:"Entregado" };
+const stLabel = (st, dt) => st === "entregado" && dt === "delivery" ? "En camino" : (STAGE_LABEL[st] || "Pagado");
 function rememberOrder(o){
   const list = lsGet(LS_ORDERS, []).filter(x => x.reference !== o.reference);
-  list.unshift({ reference:o.reference, key:PG && PG.reference === o.reference ? PG.status_key : (lsGet(LS_PENDING, null) || {}).key, short_code:o.short_code, at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo", cu:((PG && PG.form && PG.form.customer) || (lsGet(LS_PENDING, null) || {}).customer || null) });
+  list.unshift({ reference:o.reference, key:PG && PG.reference === o.reference ? PG.status_key : (lsGet(LS_PENDING, null) || {}).key, short_code:o.short_code, at:o.paid_at || o.created_at, total:o.total, st:o.kitchen_status || "nuevo", dt:o.delivery_type || "", cu:((PG && PG.form && PG.form.customer) || (lsGet(LS_PENDING, null) || {}).customer || null) });
   lsSet(LS_ORDERS, list.filter(x => x.key).slice(0, 20));
   syncMyOrders(); syncPill();
 }
 function updateEntry(o){
   const list = lsGet(LS_ORDERS, []), e = list.find(x => x.reference === o.reference);
-  if (e && e.st !== (o.kitchen_status || "nuevo")){ e.st = o.kitchen_status || "nuevo"; lsSet(LS_ORDERS, list); }
+  if (e && (e.st !== (o.kitchen_status || "nuevo") || (o.delivery_type && e.dt !== o.delivery_type))){ e.st = o.kitchen_status || "nuevo"; if (o.delivery_type) e.dt = o.delivery_type; lsSet(LS_ORDERS, list); }
   syncPill(); syncBanner();
 }
 const activeOrder = () => lsGet(LS_ORDERS, []).find(x => x.st !== "entregado" && Date.now() - new Date(x.at).getTime() < 12 * 3600 * 1000);
@@ -2990,7 +2992,7 @@ function syncPill(){
   syncBanner();
   p.hidden = !a || !$("#payScreen").hidden;
   if (!a) return;
-  $("#mpTxt").textContent = "Mi pedido #" + a.short_code + " · " + (STAGE_LABEL[a.st] || "Pagado");
+  $("#mpTxt").textContent = "Mi pedido #" + a.short_code + " · " + stLabel(a.st, a.dt);
   p.className = "mypill" + (a.st === "preparacion" ? " prep" : a.st === "listo" ? " ready" : "");
 }
 $("#myOrderPill").addEventListener("click", async () => {
@@ -3009,7 +3011,7 @@ function syncBanner(){
   const a = activeOrder(), r = a ? null : ratableOrder(); bannerOrder = a || r;
   bn.hidden = !bannerOrder; if (!bannerOrder) return;
   bn.className = "act-banner" + (r ? " rate" : "");
-  $("#actTxt").textContent = r ? "¿Cómo estuvo el pedido #" + r.short_code + "?" : "Pedido #" + a.short_code + " · " + (STAGE_LABEL[a.st] || "Pagado");
+  $("#actTxt").textContent = r ? "¿Cómo estuvo el pedido #" + r.short_code + "?" : "Pedido #" + a.short_code + " · " + stLabel(a.st, a.dt);
   $("#actGo").textContent = r ? "Opinar" : "Ver";
 }
 $("#actBanner").addEventListener("click", async () => {
