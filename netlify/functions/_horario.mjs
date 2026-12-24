@@ -1,6 +1,6 @@
-// Horario de pedidos online (hora de Chile): abre 12:00, cierra 23:45 todos los días.
+// Horario de pedidos online (hora de Chile): abre 12:00, cierra 23:30 todos los días.
 // Excepciones por fecha (feriados, cierres especiales): EXC["AAAA-MM-DD"] = { abre, cierra } en minutos.
-export const TZ = "America/Santiago", ABRE = 12 * 60, CIERRA = 23 * 60 + 45;
+export const TZ = "America/Santiago", ABRE = 12 * 60, CIERRA = 23 * 60 + 30;
 const EXC = {
   "2026-12-24": { cierra: 16 * 60 + 30 },
 };
