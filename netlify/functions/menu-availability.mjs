@@ -1,6 +1,7 @@
 import { openStore } from "./_store.mjs";
 import { MENU, sauceId } from "./_menu.mjs";
 import { roleOf } from "./_mafia-roles.mjs";
+import { servicio } from "./_horario.mjs";
 
 const STORE = "mafia-menu";
 const KEY = "availability-v2";
@@ -74,7 +75,7 @@ export default async (req) => {
   const store = openStore(STORE);
 
   if (req.method === "GET"){
-    return response(await readState(store));
+    return response({ ...(await readState(store)), servicio: servicio() });
   }
 
   if (req.method !== "POST") return response({error:"Método no permitido"},405);

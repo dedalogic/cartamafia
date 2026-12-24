@@ -250,6 +250,8 @@ body.has-sug{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 @keyframes checkoutIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .step2-summary{padding:11px 13px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:13px;color:var(--muted)}
 .next{min-height:48px;border-radius:var(--r);font-weight:600;font-size:15px;border:0;background:var(--red);color:#fff}
+.svcbar{position:relative;z-index:1;padding:11px 16px;background:#141312;color:#F6EEDD;text-align:center;font-size:13px;font-weight:500;line-height:1.3;font-family:inherit}
+.svcbar[hidden]{display:none}
 .next:hover{background:var(--red-hi)}
 #checkout1 .next{position:static;box-shadow:none}
 .df label{font-size:12px;color:var(--muted)}
@@ -2310,11 +2312,24 @@ function applyOrder(order){
     });
   } catch(e){}
 }
+let SERVICIO = null;
+function svcMsg(sv){
+  if (!sv || sv.abierto) return "";
+  return sv.hoyAbre ? "Pedidos cerrados · abrimos a las " + sv.abre : "Pedidos cerrados · abrimos mañana a las " + sv.abreManana;
+}
+function svcRender(){
+  let b = document.getElementById("svcBar");
+  const m = svcMsg(SERVICIO);
+  if (!m){ if (b) b.hidden = true; return; }
+  if (!b){ b = document.createElement("div"); b.id = "svcBar"; b.className = "svcbar"; b.setAttribute("role", "status"); document.body.insertBefore(b, document.body.firstChild); }
+  b.textContent = m; b.hidden = false;
+}
 async function loadAvailability(){
   try{
     const r = await fetch(AVAILABILITY_ENDPOINT + "?t=" + Date.now(), { headers:{"Accept":"application/json"}, cache:"no-store" });
     if (!r.ok) return;
     const data = await r.json();
+    SERVICIO = data.servicio || null; svcRender();
     setAvailabilityState(data);
     applyOrder(data.order);
     applyAvailability();
@@ -2754,6 +2769,7 @@ function showCheckoutStep(n, animate=true){
 }
 $("#nextCheckout").addEventListener("click", () => {
   if (!totals().count) return;
+  if (SERVICIO && !SERVICIO.abierto){ const er = $("#deliveryErr"); er.textContent = svcMsg(SERVICIO) + "."; return; }
   if (!tipo()){
     const seg = $("#deliverySelector"), er = $("#deliveryErr");
     er.textContent = "Elige delivery o retiro para continuar";
@@ -3166,6 +3182,7 @@ syncTipo();
 
 $("#send").addEventListener("click", () => {
   const { sum, ls } = totals(); if (!ls.length) return;
+  if (SERVICIO && !SERVICIO.abierto){ $("#err").textContent = svcMsg(SERVICIO) + "."; return; }
   const name = $("#cname").value.trim(), addr = $("#caddr").value.trim(), note = $("#cnote").value.trim();
   const delivery = tipo() === "delivery", err = $("#err");
   if (!name){ err.textContent = "Escribe tu nombre."; $("#cname").focus(); return; }
@@ -3368,7 +3385,7 @@ function submitPayment(selected, formData){
         method:"POST", headers:{ "Content-Type":"application/json" },
         body:JSON.stringify({
           items:Object.entries(cart).map(([key, qty]) => ({ key, qty })),
-          delivery_type:PG.form.delivery_type, customer:PG.form.customer,
+          canal:"delivery", delivery_type:PG.form.delivery_type, customer:PG.form.customer,
           reference:PG.reference, status_key:PG.status_key, attempt_id:newAttemptId(),
           payment:{ token:formData.token, payment_method_id:formData.payment_method_id, payment_method_type:selected || formData.payment_method_type,
                     installments:formData.installments || 1, payer:formData.payer }
@@ -3392,7 +3409,7 @@ $("#mpWalletBtn").addEventListener("click", async () => {
   try {
     const res = await fetch(FN + "mp-create-preference", {
       method:"POST", headers:{ "Content-Type":"application/json" },
-      body:JSON.stringify({ items:Object.entries(cart).map(([key, qty]) => ({ key, qty })), delivery_type:PG.form.delivery_type, customer:PG.form.customer, reference:PG.reference, status_key:PG.status_key })
+      body:JSON.stringify({ canal:"delivery", items:Object.entries(cart).map(([key, qty]) => ({ key, qty })), delivery_type:PG.form.delivery_type, customer:PG.form.customer, reference:PG.reference, status_key:PG.status_key })
     });
     const data = await res.json().catch(() => ({ error:"El servidor no respondió como se esperaba.", detail:"HTTP " + res.status }));
     if (data.reference){ PG.reference = data.reference; PG.status_key = data.status_key; PG.shortCode = data.short_code; lsSet(LS_PENDING, { reference:data.reference, key:data.status_key, at:Date.now(), wallet:1 }); }

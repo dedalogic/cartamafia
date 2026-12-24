@@ -1,6 +1,7 @@
 // Botón "Pagar con Mercado Pago" (Checkout Pro): precios validados aquí; el cliente paga en Mercado Pago
 // (app o web, con su cuenta o tarjetas guardadas) y vuelve a la carta. El pedido se marca pagado solo por aviso/consulta verificada.
 import { json, readJson } from "./_auth.mjs";
+import { servicio, mensajeCierre } from "./_horario.mjs";
 import { readAvailability } from "./_availability.mjs";
 import { validateCart, PricingError } from "./_mafia-pricing.mjs";
 import { computeDeliveryFee } from "./_mafia-delivery.mjs";
@@ -17,6 +18,7 @@ export default async (req) => {
   if (!mpEnabled() || !mpConfigured() || !(await readPaySwitch())) return json({ error:"El pago online no está disponible por ahora." }, 403);
   const body = await readJson(req);
   if (!body) return json({ error:"Solicitud inválida" }, 400);
+  if (body.canal === "delivery"){ const sv = servicio(); if (!sv.abierto) return json({ error:mensajeCierre(sv), cerrado:true }, 409); }
 
   const c = body.customer || {};
   const customer = { name:clean(c.name, 80), phone:clean(c.phone, 30), email:clean(c.email, 254).toLowerCase(), notes:clean(c.notes, 300), unit:clean(c.unit, 60) };

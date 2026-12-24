@@ -1,6 +1,7 @@
 // Crea la orden MAFIA (precios validados aquí) y luego la Order en Mercado Pago (Checkout API + Orders API).
 import { createHash, randomUUID } from "node:crypto";
 import { json, readJson } from "./_auth.mjs";
+import { servicio, mensajeCierre } from "./_horario.mjs";
 import { readAvailability } from "./_availability.mjs";
 import { validateCart, PricingError } from "./_mafia-pricing.mjs";
 import { computeDeliveryFee } from "./_mafia-delivery.mjs";
@@ -16,6 +17,7 @@ export default async (req) => {
   if (!mpEnabled() || !mpConfigured() || !(await readPaySwitch())) return json({ error:"El pago online no está disponible por ahora." }, 403);
   const body = await readJson(req);
   if (!body) return json({ error:"Solicitud inválida" }, 400);
+  if (body.canal === "delivery"){ const sv = servicio(); if (!sv.abierto) return json({ error:mensajeCierre(sv), cerrado:true }, 409); }
 
   // 1) datos del cliente
   const c = body.customer || {};
