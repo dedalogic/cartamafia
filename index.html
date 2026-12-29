@@ -78,6 +78,5 @@ h1 b{color:#E0243F;font-weight:400}
 <script>
 document.querySelectorAll("[data-go]").forEach(function(a){ a.addEventListener("click", function(){ try { window.posthog && posthog.capture("home_choice", { site:"MAFIA", choice:a.dataset.go }); } catch(e){} }); });
 </script>
-<script>(function(){try{fetch("/.netlify/functions/site-snow",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d&&d.snow){var s=document.createElement("script");s.src="/snow.js";document.body.appendChild(s)}}).catch(function(){})}catch(e){}})()</script>
 </body>
 </html>

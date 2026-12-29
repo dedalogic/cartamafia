@@ -29,9 +29,15 @@
 <link rel="shortcut icon" type="image/png" href="/favicon.png?v=seo-1">
 <link rel="apple-touch-icon" href="/favicon.png?v=seo-1">
 <link rel="preload" href="/PestoMafio.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="preload" href="/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url("/inter-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url("/inter-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url("/inter-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:swap;src:url("/playfair-display-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:900;font-display:swap;src:url("/playfair-display-latin-900-normal.woff2") format("woff2")}
+</style>
 
 <!-- PostHog · analítica MAFIA -->
 <script>
@@ -43,7 +49,7 @@
     })
 </script>
 <style>
-@font-face{font-family:"Pesto Mafio";src:url("/PestoMafio.ttf") format("truetype");font-style:normal;font-weight:400;font-display:block}
+@font-face{font-family:"Pesto Mafio";src:url("/PestoMafio.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap}
 :root{
   --bg:#0c0c0c; --surface:#161514; --line:#2a2826;
   --text:#f3ede2; --muted:#a39d92;
@@ -111,6 +117,12 @@ main{max-width:1160px;margin:0 auto;padding:0 20px}
 
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;padding:22px 0;border-bottom:1px solid var(--line)}
 .item .media img.dish{opacity:0;transition:opacity .28s ease}.item .media img.dish.ld{opacity:1}
+.item .media{background:rgba(20,20,20,.05);border-radius:var(--r)}
+@supports (animation-timeline:view()){
+  .cat:not(.compact) .item{animation:itemIn linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
+  @keyframes itemIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.cat:not(.compact) .item{animation:none!important}}
 .item[hidden],.cat[hidden]{display:none!important}
 .item h3{font:400 24px/1.05 var(--serif);letter-spacing:.03em}
 .item:last-child{border-bottom:0}
@@ -4147,6 +4159,5 @@ document.addEventListener("click", e => {
 });
 
 </script>
-<script>(function(){try{fetch("/.netlify/functions/site-snow",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d&&d.snow){var s=document.createElement("script");s.src="/snow.js";document.body.appendChild(s)}}).catch(function(){})}catch(e){}})()</script>
 </body>
 </html>
